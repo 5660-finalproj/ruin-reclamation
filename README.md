@@ -8,7 +8,7 @@ A procedural environment-aging tool for Houdini. Given a stone ruin and one `age
 Wall and ivy together: one `age` drives both the collapse and the ivy growth. Rendered with Karma.
 -->
 
-CIS 5660 final project by Anna (structure) and Jacky (vegetation).
+CIS 5660 final project by Anna ([LinkedIn](www.linkedin.com/in/nanru-dai-8b33a9261), [portfolio](https://annanrudai.com/)) and Jacky ([LinkedIn](), [portfolio]()).
 
 README Outline:
 - [Final results](#final-results)
@@ -33,12 +33,6 @@ The same wall at five ages in the default mode (one settled sim per `age`), same
 | ![age 0](media/structure/final/ruin_final_00.png) | ![age 0.25](media/structure/final/ruin_final_25.png) | ![age 0.5](media/structure/final/ruin_final_50.png) |
 | `age` = 0.75 | `age` = 1 | |
 | ![age 0.75](media/structure/final/ruin_final_75.png) | ![age 1](media/structure/final/ruin_final_10.png) | |
-
-The optional input in use: a square tower built from 220 block center points (a Detail wrangle in the demo scene, `tower_centers__optional_input`, four interlocked walls of 1 x 0.5 x 0.5 bricks) replaces the built-in layout. Stability, collapse and rubble are the same pipeline; every wall falls away from the tower.
-
-| tower, `age` = 0 | tower, `age` = 0.6 |
-| --- | --- |
-| ![tower at age 0](media/structure/final/ruin_input_tower_00.png) | ![tower at age 0.6](media/structure/final/ruin_input_tower_60.png) |
 
 ### Vegetation (Jacky)
 
@@ -253,7 +247,7 @@ _TBD_
 | `houdini/scene/ruin_vein_combine_dynamic.hipnc` | Wall + ivy shot: the ruin is held at one `age` and the ivy grows over the 240-frame shot |
 | `houdini/scene/ruin_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall |
 
-Timings on the test wall (135 bricks, Performance Monitor in hython): the structure cooks in about 2 s at age 0 and 12-16 s at age 0.5-1, of which the SOP work is 1.7-2.3 s (RBD Material Fracture about 1.2 s, packing the fallen bricks up to 0.8 s) and the rest is the Bullet settle. The `vein_growth_controller` ivy adds 1-5 s on top and does not re-cook the wall. The 240-frame timeline-mode collapse sims in about 6 minutes.
+Timings on the test wall (135 bricks): a single `age` value cooks in a few seconds when little has fallen and in roughly 15-20 s once most of the wall is down. Almost all of that is the Bullet settle; of the SOP nodes, only RBD Material Fracture and packing the fallen bricks take more than a fraction of a second. The ivy adds a few seconds on top and does not re-cook the wall. The 240-frame timeline-mode collapse sims in about 6 minutes.
 
 ### ruin_structure
 
@@ -261,7 +255,13 @@ Install `houdini/hda/ruin_structure.hdanc`. The HDA has a Help page with the sam
 
 Input 1 (optional): one point per block with these point attributes, written in VEX notation where `v@` marks a vector attribute and `i@` an integer one: `P` (block center), `v@scale` (block size), `i@height` (course index, 0 on the ground) and `i@kind` (0 wall brick, 1 column drum). Missing attributes default to a 1 x 0.5 x 0.5 brick. With nothing connected, the built-in test wall is used.
 
-Input blocks must follow the built-in wall's conventions: boxes aligned with the x and z axes (a block's long axis is whichever of `scale.x` / `scale.z` is larger), courses 0.54 apart in y with block centers at `0.25 + height * 0.54`, and a 0.04 gap between neighbors. The support test looks for blocks whose top touches the block's bottom within 0.06, so other course heights are not held up and fall at once. `tower_centers__optional_input` in the demo scene is a working example (square tower, interlocked corners, staggered joints).
+Input blocks must follow the built-in wall's conventions: boxes aligned with the x and z axes (a block's long axis is whichever of `scale.x` / `scale.z` is larger), courses 0.54 apart in y with block centers at `0.25 + height * 0.54`, and a 0.04 gap between neighbors. The support test looks for blocks whose top touches the block's bottom within 0.06, so other course heights are not held up and fall at once.
+
+Example: a square tower built from 220 block center points replaces the built-in layout. It is a Detail wrangle in the demo scene (`tower_centers__optional_input`) that builds four walls of 1 x 0.5 x 0.5 bricks with interlocked corners and staggered joints. Stability, collapse and rubble run through the same pipeline, and every wall falls away from the tower.
+
+| tower, `age` = 0 | tower, `age` = 0.6 |
+| --- | --- |
+| ![tower at age 0](media/structure/final/ruin_input_tower_00.png) | ![tower at age 0.6](media/structure/final/ruin_input_tower_60.png) |
 
 <details>
 <summary>Parameters (13, in four folders: Decay, Weathering, Layout, Color)</summary>
