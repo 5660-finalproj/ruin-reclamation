@@ -6,6 +6,9 @@ houdini/**/backup/
 *.hiplc.bak
 houdini/export/*.bgeo.sc.lock
 
+# rendered frame sequences (the encoded mp4 is committed instead)
+media/**/timeline/
+
 # Unreal Engine (ue/ project, if added later)
 ue/**/Binaries/
 ue/**/Intermediate/
