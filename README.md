@@ -1,6 +1,8 @@
 # Ruin Reclamation
 
-A procedural environment-aging tool: given a clean stone ruin and an `age` slider, edges weather, blocks fall, and vines grow into the gaps. Built as a Houdini Digital Asset, driven from Unreal Engine through Houdini Engine.
+A procedural environment-aging tool: given a clean stone ruin and an `age` slider, edges weather, blocks fall, and vines grow into the gaps. Built as Houdini Digital Assets and rendered in Houdini with Karma. (The first plan drove it from Unreal Engine through Houdini Engine; that was dropped on 11/11, see the [post mortem](#post-mortem).)
+
+- Final results: [Final](#final)
 
 - Design doc: [design-doc.md](design-doc.md)
 - Course instructions: [instructions.md](instructions.md)
@@ -134,6 +136,134 @@ Output is one mesh (standing wall + rubble, no ground) with these point attribut
 `age` is also a detail attribute: `detail(0, "age", 0)`.
 
 Optional input 1: one point per block with `P` (center), `v@scale`, `i@height`, `i@kind` (0 wall / 1 drum); missing attributes default to a 1 x 0.5 x 0.5 brick. Blocks are rebuilt as boxes, so a sculpted single mesh won't work.
+
+### Jacky (vegetation)
+
+_TBD_
+
+
+## Final
+
+<!-- Hero renders pending: re-render after the synced wall + ivy scene is done.
+### Results
+
+![Stone ruin overgrown with ivy](media/final/ruin_and_ivy_final_still.png)
+
+![Ivy growing over the ruin](media/final/ruin_and_ivy_final.gif)
+
+*Wall and ivy together: the ruin at `age` 0.44 with the ivy growing over it during the shot. Karma, from `houdini/scene/ruin_vein_combine_dynamic.hipnc`.*
+-->
+
+### Demo scenes
+
+| Scene | What it shows |
+| --- | --- |
+| `houdini/scene/ruin_vein_combine_dynamic.hipnc` | Wall + ivy shot: the ruin is held at one `age` and the ivy grows over the 240-frame shot |
+| `houdini/scene/ruin_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1, the ivy following the wall's `age` through `follow_input_age` |
+
+HDAs: `houdini/hda/ruin_structure.hdanc` (structure) and `houdini/hda/ruinivycomplete.hdanc` (vegetation).
+
+### Anna (structure)
+
+#### Results
+
+[![Collapse shot in timeline mode](media/structure/final/ruin_timeline_age_0_to_1.gif)](media/structure/final/ruin_timeline_age_0_to_1.mp4)
+
+*Collapse shot in timeline mode: `age` keyed 0 to 1 over 150 frames, then 90 frames of settling. Structure only, Karma XPU at 1280x720. Click for the [mp4](media/structure/final/ruin_timeline_age_0_to_1.mp4).*
+
+The same wall at five ages (default mode, one settled sim per `age`):
+
+| `age` = 0 | `age` = 0.25 | `age` = 0.5 |
+| --- | --- | --- |
+| ![age 0](media/structure/final/ruin_final_00.png) | ![age 0.25](media/structure/final/ruin_final_25.png) | ![age 0.5](media/structure/final/ruin_final_50.png) |
+
+| `age` = 0.75 | `age` = 1 |
+| --- | --- |
+| ![age 0.75](media/structure/final/ruin_final_75.png) | ![age 1](media/structure/final/ruin_final_10.png) |
+
+Regular running bond vs mixed brick lengths (`brick_variation` 0 and 1), both at `age` 0:
+
+![brick variation off and on](media/structure/final/ruin_final_variation.png)
+
+Rubble close-up at `age` 1: whole bricks and fragments resting on each other after the Bullet settle.
+
+![rubble close-up](media/structure/final/ruin_final_rubble.png)
+
+<details>
+<summary>HDA network (LAYOUT / STABILITY / BUILD BRICKS, COLLAPSE SIM, SURFACES / GROWTH FIELD + COLOR)</summary>
+
+![layout, stability and build bricks](media/structure/final/ruin_final_network_build.png)
+
+![collapse sim](media/structure/final/ruin_final_network_sim.png)
+
+![surfaces and growth field](media/structure/final/ruin_final_network_field.png)
+
+</details>
+
+#### What changed since Milestone 2
+
+- **Irregular brick layout.** Each course is filled left to right with bricks of mixed length (0.7 / 1.0 / 1.3), joints are kept staggered against the course below, and bricks are clipped at the openings. `brick_variation` = 0 gives back the regular running bond.
+- **Support by held length.** A brick's support is how much of its length the bricks below hold (`held`), not how many bricks touch it. A brick needs at least half a brick of support to stand; a lintel needs both ends.
+- **Collapse schedule.** `cascade` computes `fall_age` for every brick (own stability or loss of support, whichever comes first) and derives `fall` from it, so `fall_age` does not change when `age` moves.
+- **Bullet rubble.** At a given `age`, every brick past its `fall_age` is packed, given an outward kick and dropped with the RBD Bullet Solver (ground plane, friction 0.6, drag 1.0) for 96 frames, so rubble piles up without interpenetration. The solver's start frame is computed from `age`, `seed`, `rubble_spread` and the brick count, so any change re-runs the sim from scratch instead of reusing a stale cache.
+- **Fragments.** A share of the fallen bricks (`fracture_ratio`) is cut into 3 pieces with RBD Material Fracture before the sim. Each fragment is its own rigid body.
+- **Timeline mode.** With `timeline_mode` on, `age` is keyframed and the sim runs once over the whole timeline: each brick enters the Bullet solver on the frame its `fall_age` is crossed and lands on what is already down.
+  - `emit_window` drops bricks that had already fallen one frame earlier, so each brick is emitted exactly once.
+  - The standing wall is a deforming collider. Fallen bricks are moved 1000 units below the ground (`park_fallen`) instead of deleted: deleting points changes the collider's topology, and Bullet then computes bogus collider velocities that launch pieces.
+  - Drag drops to 0.2 so pieces fall at a believable speed.
+- **Demo scene.** `houdini/scene/ruin_demo.hipnc` chains `ruin_structure` into Jacky's `vein_growth_controller` and merges wall and ivy for the Karma stage (`/ruin/wall` with the stone material, `/ruin/ivy*` with a flat ivy material).
+- **HDA tidy.** The network is grouped into labeled boxes; the sim nodes are named `pack_fallen` / `kick` / `park_fallen` / `drop_sim` / `settle_frame` / `unpack_fallen`.
+
+Timings on the test asset (about 140 bricks): structure alone cooks in 2-3 s per `age` value including the sim; with the ivy HDA attached, about 10 s. In timeline mode the 240-frame collapse sims in about 6 minutes.
+
+#### Interface changes since Milestone 2
+
+New parameters:
+
+| Parameter | Default | Effect |
+| --- | --- | --- |
+| `brick_variation` | 1 | 0 regular running bond, 1 mixed brick lengths with staggered joints |
+| `fracture_ratio` | 0.35 | share of fallen bricks cut into 3 fragments |
+| `timeline_mode` | 0 | 0 one settled sim per `age` value; 1 keyframe `age` and play the timeline, bricks fall once at their `fall_age` |
+
+New point attributes on the output (everything from the Milestone 2 table is unchanged):
+
+| Attribute | Range | Use |
+| --- | --- | --- |
+| `held` | float | length of the brick held from below; what `stability` now uses for support |
+| `fragment` | 0/1 | 1 on pieces of a broken brick; they keep the parent brick's `center` and `fall_age` |
+
+Fragments get `piece = 100000 + parent_piece * 10 + fragment_index`, so `piece` stays unique per rigid body.
+
+#### Known limitations
+
+- In the default mode rubble is deterministic for a given `age` but not continuous across `age`: each value is a fresh sim, so a pile can rearrange between two nearby ages. Use `timeline_mode` for an animated `age`; it must be played from frame 1 (Reset Simulation after changing any Decay parameter) and gives a different, continuous pile for the same `age`.
+- In timeline mode a few bricks come to rest on the stumps of the wall instead of the ground. They are supported, not floating, but a very fast `age` curve can leave them stacked higher than a real collapse would.
+- Input is still block center points. Voxelizing an arbitrary mesh into blocks was cut, so a sculpted single mesh does not work.
+- Fragments are convex Voronoi cells with flat interior faces; standing bricks do not chip.
+- The support rule measures overlap length only, with no torque, so a long brick balanced on one short brick in the middle counts as supported.
+- `ruinivycomplete.hdanc` carries its own embedded copy of `ruin_structure`, older than `houdini/hda/ruin_structure.hdanc` (no `timeline_mode`). Install only one of them per session, or Houdini picks whichever definition loads first.
+
+### Jacky (vegetation)
+
+_TBD_
+
+## Post mortem
+
+### Overall
+
+We set out to build one tool where a single `age` slider weathers, collapses and overgrows a stone ruin. That core works: both halves read the same `age`, the structure hands the vegetation a growth field (`moisture`, `crevice`, `ao`) through point attributes, and the result renders in Karma.
+
+The main pivot came in week 2. Apprentice has no Houdini Engine license, so the Unreal Engine front end was dropped on 11/11 and everything moved into Houdini.
+
+Agreeing on the attribute contract in week 1 paid off: each side could build and test against the other's HDA or baked exports without waiting. The cost was that the halves were joined late, and the final wall + ivy shot and the collapse shot are still two scenes rather than one continuous shot.
+
+### Anna (structure)
+
+- **Done:** everything in the core plan (stability score, cascade, edge weathering, growth field, HDA), plus the week 2-3 items: optional block input, doorway / window / L-corner, stone darkening with `age`, Bullet rubble, irregular layout and fragments. Timeline mode was not planned and came out of the final week.
+- **Cut:** voxelizing an arbitrary input mesh, and the root-pressure stretch goal. The last week went to the collapse sim instead.
+- **Hardest part:** the timeline-mode sim. Bricks were being launched into the air, and the cause turned out to be the deforming collider changing topology when fallen bricks were deleted; parking them below the ground fixed it.
+- **Next time:** I would build toward one combined shot earlier, so the collapse and the ivy growth could be seen together in one render.
 
 ### Jacky (vegetation)
 
