@@ -34,6 +34,12 @@ The same wall at five ages in the default mode (one settled sim per `age`), same
 | `age` = 0.75 | `age` = 1 | |
 | ![age 0.75](media/structure/final/ruin_final_75.png) | ![age 1](media/structure/final/ruin_final_10.png) | |
 
+The optional input in use: a square tower built from 220 block center points (a Detail wrangle in the demo scene, `tower_centers__optional_input`, four interlocked walls of 1 x 0.5 x 0.5 bricks) replaces the built-in layout. Stability, collapse and rubble are the same pipeline; every wall falls away from the tower.
+
+| tower, `age` = 0 | tower, `age` = 0.6 |
+| --- | --- |
+| ![tower at age 0](media/structure/final/ruin_input_tower_00.png) | ![tower at age 0.6](media/structure/final/ruin_input_tower_60.png) |
+
 ### Vegetation (Jacky)
 
 _TBD_
@@ -61,13 +67,25 @@ The growth field and a few ids (`piece`, `fall_age`, `rubble`) are the only cont
 
 #### Layout
 
-The built-in test wall has 12 courses (horizontal rows of bricks) about ten bricks wide (bricks 1 x 0.5 x 0.5 with 0.04 gaps), a doorway and a window, each topped by a lintel (one long block spanning the opening), and two columns of 16 drums (stacked column blocks). `wall_type` adds an L-corner leg whose odd courses interlock with the front wall. The default straight wall has 135 blocks: 103 wall bricks and 32 drums.
+Every image in this README uses the built-in test wall. It is generated in one wrangle (`brick_centers`) as one point per block, so the same pipeline can take its blocks from the optional input instead (see [Using the HDAs](#using-the-hdas)).
 
-Each course is filled left to right with bricks of length 0.7, 1.0 or 1.3 (picked 22 / 56 / 22 percent of the time):
+The test wall has:
 
-- a brick whose end would land within 0.2 of a joint in the course below is lengthened by a quarter brick, so joints stay staggered
-- odd courses start with a short brick, as in a running bond (the usual brick pattern where each joint sits over the middle of a brick below)
-- openings cut the course into runs before filling, and a lintel spans the opening plus one brick on each side
+- 12 courses (horizontal rows of bricks), about ten bricks wide
+  - bricks are 1 x 0.5 x 0.5 with 0.04 gaps
+- a doorway and a window, each topped by a lintel (one long block spanning the opening)
+- two columns of 16 drums (stacked column blocks)
+- an optional L-corner leg (`wall_type`), whose odd courses interlock with the front wall
+- 135 blocks in the default straight wall: 103 wall bricks and 32 drums
+
+Each course is filled left to right:
+
+- brick lengths are 0.7, 1.0 or 1.3, picked 22 / 56 / 22 percent of the time
+- joints stay staggered
+  - a brick whose end would land within 0.2 of a joint in the course below is lengthened by a quarter brick
+  - odd courses start with a short brick, as in a running bond (the usual brick pattern where each joint sits over the middle of a brick below)
+- openings cut the course into runs before filling
+  - a lintel spans the opening plus one brick on each side
 - `brick_variation` blends every length back toward 1.0; at 0 the wall is a regular running bond
 
 ![brick variation off and on](media/structure/final/ruin_final_variation.png)
@@ -76,19 +94,40 @@ Each course is filled left to right with bricks of length 0.7, 1.0 or 1.3 (picke
 
 #### Stability and the collapse schedule
 
-Every block gets a stability score in [0, 1]:
+The goal is a believable order of collapse, not a structural simulation: high, poorly held and end-of-wall blocks go first, and nothing is left floating. The score is a simplified version of the masonry stability heuristic in Whiting et al. 2009.
+
+Each block gets two numbers: a stability score (how sturdy it is) and a `fall_age` (the `age` at which it falls). They are worked out in three steps.
+
+Step 1: score every block.
 
 ```
 stability = 1 - 0.45 * height - 0.35 * (1 - support) - 0.15 * edge + weak + column_bonus
 ```
 
-- `height`: course index, normalized separately for wall bricks and column drums
-- `support`: for wall bricks, the length held up by the course below (`held`) divided by min(brick length, 1); for drums, the number of supporters / 2
-- `edge`: 1 when a wall brick has fewer than two neighbors in its course
-- `weak`: low-frequency noise in [-0.15, 0.15] keyed on `seed`, so the skyline breaks up in patches
-- `column_bonus`: +0.12 for drums
+| Term | Meaning | Effect |
+| --- | --- | --- |
+| `height` | course index, normalized separately for wall bricks and column drums | higher blocks are weaker |
+| `support` | wall bricks: length held up by the course below (`held`) / min(brick length, 1); drums: number of supporters / 2 | poorly held blocks are weaker |
+| `edge` | 1 when a wall brick has fewer than two neighbors in its course | wall ends are weaker |
+| `weak` | low-frequency noise in [-0.15, 0.15], keyed on `seed` | the skyline breaks up in patches |
+| `column_bonus` | +0.12 for drums | columns outlast the wall |
 
-The collapse threshold rises linearly from `collapse_min` at `age` 0 to `collapse_max` at `age` 1, and a block's own `fall_age` is the `age` at which the threshold passes its stability. `cascade` then lowers `fall_age` for blocks that lose their footing first: supporters leave in `fall_age` order, and a block falls as soon as the length still held under it drops below what it needs (half a unit, or 60 percent of its length for short bricks; 20 percent for lintels, which also need two supporters). It repeats until nothing changes, which takes 3 passes on the test wall.
+The result is clamped to [0, 1].
+
+Step 2: turn the score into an own `fall_age`. The collapse threshold rises linearly from `collapse_min` at `age` 0 to `collapse_max` at `age` 1. A block's own `fall_age` is the `age` at which the threshold passes its stability.
+
+Step 3: cascade. `cascade` lowers `fall_age` for blocks that lose their footing before their own time comes:
+
+1. the blocks under a block leave in `fall_age` order
+2. after each one leaves, compare the length still held under the block with what it needs (table below)
+3. as soon as it drops below that, the block falls too, at that supporter's `fall_age`
+4. repeat over the whole wall until nothing changes (3 passes on the test wall)
+
+| Block | Held length it needs |
+| --- | --- |
+| normal brick | 0.5 units |
+| short brick (under about 0.83 long) | 60 percent of its length |
+| lintel | 20 percent of its length, and at least two supporters |
 
 > **`fall_age` does not depend on the current `age`.** Scrubbing `age` only changes how many bricks are down, never which ones fall or in what order.
 
@@ -98,11 +137,34 @@ The collapse threshold rises linearly from `collapse_min` at `age` 0 to `collaps
 
 #### Rubble: Bullet sim
 
-At a given `age`, every block past its `fall_age` is packed (turned into a single rigid piece) and given an outward kick (1.5 to 2.5 units/s perpendicular to its wall, times `rubble_spread`, plus a little sideways drift and a random spin). Houdini's rigid body dynamics (RBD) solver, running the Bullet physics engine, drops them onto a ground plane, with the standing bricks as a concave static collider (bounce 0.1, friction 0.6, air drag 1.0), and the result is read 95 frames after the sim starts.
+In Milestone 1 fallen blocks were placed at the wall base by a rule. Now they are dropped with a rigid-body sim, so the rubble piles up the way loose stone would, with no pieces passing through each other.
+
+At a given `age`, every block past its `fall_age` goes through four steps.
+
+1. Fracture: some fallen bricks are cut into 3 pieces each by the RBD Material Fracture node (Voronoi fracture)
+   - which ones: a `fracture_ratio` share, picked by a hash of the brick center; lintels never break
+   - ids: each fragment gets `piece = 100000 + parent_piece * 10 + fragment_index` and `fragment = 1`
+2. Pack: every whole brick and every fragment is packed, that is, turned into a single rigid piece
+3. Kick: each piece gets a starting velocity
+   - speed: 1.5 to 2.5 units/s out of the wall, times `rubble_spread`, plus a little drift along the wall and a random spin
+   - direction: perpendicular to the piece's own wall, read from the block centers within 1.6 units of it (the principal axis of their spread in the ground plane), so it is right for any layout: the straight wall, the L-corner leg, a tower
+   - column drums have no wall around them and keep the default z direction
+   - side: a piece more than 0.6 units off the structure's center is pushed away from it; a piece on the center line, like the straight wall itself, falls to a random side
+4. Simulate: Houdini's rigid body dynamics (RBD) solver, running the Bullet physics engine, drops the pieces, and the result is read 95 frames after the sim starts
+
+Solver settings:
+
+| Setting | Value |
+| --- | --- |
+| ground | ground plane, bounce 0.1 |
+| standing bricks | concave static collider |
+| bricks | bounce 0.1, friction 0.6 |
+| air drag | 1.0 (0.2 in timeline mode) |
+| frames simulated | 96 |
 
 The sim's start frame is computed from `age`, `seed`, `rubble_spread` and the brick count, so any change re-runs it from scratch instead of reusing a stale cache.
 
-Before the sim, a share of the fallen bricks (`fracture_ratio`, never lintels) is cut into 3 pieces each by the RBD Material Fracture node (Voronoi fracture). Each fragment is its own rigid body with `piece = 100000 + parent_piece * 10 + fragment_index` and `fragment = 1`. At `age` 1 on the test wall, 106 of the 135 blocks fall and 31 of them break, giving 168 rigid bodies on the ground.
+For scale: at `age` 1 on the test wall, 106 of the 135 blocks fall and 31 of them break, giving 168 rigid bodies on the ground.
 
 ![rubble close-up](media/structure/final/ruin_final_rubble.png)
 
@@ -112,8 +174,10 @@ Before the sim, a share of the fallen bricks (`fracture_ratio`, never lintels) i
 
 The default mode gives a settled pile for any single `age`, but neighboring ages are separate sims, so the pile can rearrange between them. With `timeline_mode` on, `age` is keyframed and one sim runs over the whole timeline instead:
 
-- the solver uses emission: `emit_window` passes on only the bricks whose `fall_age` was crossed since the previous frame, so each brick enters the sim exactly once and lands on what is already down
+- each brick enters the sim exactly once and lands on what is already down
+  - the solver uses emission, and `emit_window` passes on only the bricks whose `fall_age` was crossed since the previous frame
 - fallen bricks are moved 1000 units below the ground (`park_fallen`) instead of being deleted from the collider
+  - deleting them changes the collider's topology, which breaks the sim (see the note below the frames)
 - air drag drops to 0.2 so pieces fall at a believable speed
 
 <p align="center">
@@ -130,7 +194,14 @@ The default mode gives a settled pile for any single `age`, but neighboring ages
 
 #### Weathering and stone color
 
-Edges wear more than faces: an edge mask ramps from 1 on a brick edge to 0 at `erosion_band` away from it. Points are pushed inward along the normal by up to `erosion_depth * age`, scaled by the mask, by how much the face points up (sides still get 30 percent), and by two noises (per-brick chipping and a large-scale pattern, so some bricks decay more).
+Weathering is a small inward displacement of the brick surface. Edges and upward faces wear most, the way exposed stone erodes:
+
+- an edge mask ramps from 1 on a brick edge to 0 at `erosion_band` away from it
+- points are pushed inward along the normal by up to `erosion_depth * age`, scaled by
+  - the edge mask
+  - how much the face points up (sides still get 30 percent)
+  - a per-brick chipping noise
+  - a large-scale noise, so some bricks decay more than others
 
 | `age` = 0 | `age` = 0.75 |
 | --- | --- |
@@ -138,9 +209,11 @@ Edges wear more than faces: an edge mask ramps from 1 on a brick edge to 0 at `e
 
 *Same camera at `age` 0 and 0.75, wireframe on to show the displaced surface. At `age` 0.75 the edges of the remaining bricks and the column top are worn round.*
 
-Stone darkens toward `stain_color` where it is wet or occluded, more so with `age`. `roughness` drops from 0.95 to 0.7 on wet, aged stone, and each block gets a small random brightness offset.
+Stone color ages too. The stone darkens toward `stain_color` where it is wet or occluded, more so as `age` rises, and `roughness` drops from 0.95 to 0.7 on wet, aged stone so it reads slightly shiny. Each block also gets a small random brightness offset, so neighboring bricks do not look identical.
 
 #### Growth field
+
+The growth field is the handoff to the vegetation side: three point attributes in [0, 1] that say where plants are likely to take hold. They are computed on the final mesh, so standing bricks and rubble both carry them.
 
 - `crevice`: 1 at a gap to another block or at the ground, falling to 0 at 0.08 units away
 - `ao` (ambient occlusion, how enclosed a point is): the fraction of 32 rays cast over the hemisphere above the surface that hit geometry within 3 units
@@ -182,7 +255,10 @@ Install `houdini/hda/ruin_structure.hdanc`. The HDA has a Help page with the sam
 
 Input 1 (optional): one point per block with these point attributes, written in VEX notation where `v@` marks a vector attribute and `i@` an integer one: `P` (block center), `v@scale` (block size), `i@height` (course index, 0 on the ground) and `i@kind` (0 wall brick, 1 column drum). Missing attributes default to a 1 x 0.5 x 0.5 brick. With nothing connected, the built-in test wall is used.
 
-Parameters:
+Input blocks must follow the built-in wall's conventions: boxes aligned with the x and z axes (a block's long axis is whichever of `scale.x` / `scale.z` is larger), courses 0.54 apart in y with block centers at `0.25 + height * 0.54`, and a 0.04 gap between neighbors. The support test looks for blocks whose top touches the block's bottom within 0.06, so other course heights are not held up and fall at once. `tower_centers__optional_input` in the demo scene is a working example (square tower, interlocked corners, staggered joints).
+
+<details>
+<summary>Parameters (13, in four folders: Decay, Weathering, Layout, Color)</summary>
 
 | Folder | Parameter | Default | Effect |
 | --- | --- | --- | --- |
@@ -200,7 +276,12 @@ Parameters:
 | Color | `stain_color` | (0.16, 0.13, 0.11) | wet / occluded stone |
 | Color | `stain_amount` | 1 | how strongly the stone darkens |
 
-Output: one mesh (standing wall + rubble, no ground) with these point attributes:
+</details>
+
+Output: one mesh (standing wall + rubble, no ground). The ones meant for the vegetation side are the growth field (`moisture`, `crevice`, `ao`) and the ids `piece`, `rubble` and `fall_age`.
+
+<details>
+<summary>Output point attributes (11 rows)</summary>
 
 | Attribute | Range | Use |
 | --- | --- | --- |
@@ -218,6 +299,8 @@ Output: one mesh (standing wall + rubble, no ground) with these point attributes
 
 `age` is also stored once on the whole geometry (a detail attribute), read with `detail(0, "age", 0)`.
 
+</details>
+
 > **To animate `age`, turn on `timeline_mode` and always play from frame 1.** After changing any Decay parameter, Reset Simulation first.
 
 ### Vegetation HDA (Jacky)
@@ -229,7 +312,7 @@ _TBD_
 - In the default mode, `age` must be a plain value, not keyframed. The sim's start frame is computed from `age`, so a keyframed `age` makes it change with time, and a cook can take many minutes or give a wrong pile. For stills, delete the keys and type `age` in; for animation, use `timeline_mode`.
 - In the default mode, rubble is deterministic for a given `age` but not continuous across `age`. Use `timeline_mode` for an animated `age`; it gives a different, continuous pile for the same `age`.
 - In timeline mode a few bricks come to rest on the stumps of the wall instead of the ground. They are supported, not floating, but a very fast `age` curve can leave them stacked higher than a real collapse would.
-- Input is block center points. Voxelizing an arbitrary mesh into blocks is not done yet, so a sculpted single mesh does not work.
+- Input is block center points on the built-in grid (axis-aligned boxes, courses 0.54 apart); rotated blocks, curved walls or other course heights are not supported. Voxelizing an arbitrary mesh into such blocks is not done yet, so a sculpted single mesh does not work.
 - Fragments are convex Voronoi cells with flat interior faces; standing bricks do not chip.
 - The support rule measures overlap length only, with no torque, so a long brick balanced on one short brick in the middle counts as supported.
 - `ruinivycomplete.hdanc` carries its own embedded copy of `ruin_structure`, older than `houdini/hda/ruin_structure.hdanc` (no `timeline_mode`). Install only one of them per session, or Houdini uses whichever definition loads first.
