@@ -131,7 +131,9 @@ Step 3: cascade. `cascade` lowers `fall_age` for blocks that lose their footing 
 
 > **`fall_age` does not depend on the current `age`.** Scrubbing `age` only changes how many bricks are down, never which ones fall or in what order.
 
-![Wall colored by fall_age](media/structure/final/ruin_final_fall_age.png)
+<p align="center">
+<img src="media/structure/final/ruin_final_fall_age.png" alt="Wall colored by fall_age" width="70%">
+</p>
 
 *The collapse schedule at `age` 0, viewport colored by `fall_age`: black and red bricks fall first, yellow ones in the middle of the shot, green ones last or never. The top courses and wall ends go early; the courses on the ground and the lower column drums stay.*
 
@@ -166,7 +168,9 @@ The sim's start frame is computed from `age`, `seed`, `rubble_spread` and the br
 
 For scale: at `age` 1 on the test wall, 106 of the 135 blocks fall and 31 of them break, giving 168 rigid bodies on the ground.
 
-![rubble close-up](media/structure/final/ruin_final_rubble.png)
+<p align="center">
+<img src="media/structure/final/ruin_final_rubble.png" alt="rubble close-up" width="70%">
+</p>
 
 *Rubble close-up at `age` 1: whole bricks and fragments resting on each other after the Bullet settle.*
 
@@ -181,11 +185,11 @@ The default mode gives a settled pile for any single `age`, but neighboring ages
 - air drag drops to 0.2 so pieces fall at a believable speed
 
 <p align="center">
-<img src="media/structure/final/ruin_timeline_f050.png" alt="frame 50" width="49%">
-<img src="media/structure/final/ruin_timeline_f090.png" alt="frame 90" width="49%">
+<img src="media/structure/final/ruin_timeline_f050.png" alt="frame 50" width="40%">
+<img src="media/structure/final/ruin_timeline_f090.png" alt="frame 90" width="40%">
 <br>
-<img src="media/structure/final/ruin_timeline_f110.png" alt="frame 110" width="49%">
-<img src="media/structure/final/ruin_timeline_f240.png" alt="frame 240" width="49%">
+<img src="media/structure/final/ruin_timeline_f110.png" alt="frame 110" width="40%">
+<img src="media/structure/final/ruin_timeline_f240.png" alt="frame 240" width="40%">
 </p>
 
 *Frames 50, 90, 110 and 240 of the timeline-mode shot (`age` about 0.33, 0.60, 0.73, then 1 after settling). Bricks leave the wall one by one at their `fall_age` and land on the pile already down.*
@@ -219,7 +223,9 @@ The growth field is the handoff to the vegetation side: three point attributes i
 - `ao` (ambient occlusion, how enclosed a point is): the fraction of 32 rays cast over the hemisphere above the surface that hit geometry within 3 units
 - `moisture`: `0.6 * (1 - relative height) + 0.4 * ambient occlusion - 0.3 * upward facing`, clamped to [0, 1], so the base, inside corners and rubble are wettest
 
-![Wall colored by moisture](media/structure/final/ruin_final_moisture.png)
+<p align="center">
+<img src="media/structure/final/ruin_final_moisture.png" alt="Wall colored by moisture" width="70%">
+</p>
 
 *`age` 0.6, viewport colored by `moisture` (green = wet, red = dry, black = 0 on the upward-facing tops). The rubble and lower courses are wettest.*
 
