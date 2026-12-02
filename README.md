@@ -2,9 +2,9 @@
 
 A procedural environment-aging tool for Houdini. Given a stone ruin, `age` drives how the edges weather, bricks fall through a rigid-body sim, and ivy grows over what is left. The wall and the ivy can share one `age` slider or be keyed on separate curves. Everything is built as Houdini Digital Assets (HDAs, reusable node networks packaged as a single node with their own parameters) and rendered with Karma, Houdini's renderer.
 
-[![Stone ruin collapsing, then overgrown with ivy](media/final/ruin_hero.gif)](media/final/ruin_hero.mp4)
+[![The brick wall collapses over five seconds, then English ivy grows over the rubble for ten seconds](media/final/ruin_drop5_grow10_preview.gif)](media/vegetation/vein_ruin_drop5_grow10_2k_15s.mp4)
 
-The wall collapses in timeline mode (`age` 0 to 0.6 over frames 1-120) and settles; from frame 150 the ivy grows over the still ruin (its own `age` 0 to 1 over frames 150-300). One scene, one render: Karma XPU, 1280x720, 300 frames at 24 fps. Click the animation for the [mp4](media/final/ruin_hero.mp4); the last frame is also saved as a [still](media/final/ruin_hero_still.png).
+The wall collapses from `age` 0 to 0.5 in the first five seconds. For the next ten seconds, the camera and rubble hold their positions while ivy grows from `age` 0 to 1. The 1080p Karma render was upscaled to 2048 × 1152 for the [15-second MP4](media/vegetation/vein_ruin_drop5_grow10_2k_15s.mp4).
 
 CIS 5660 final project by Anna ([LinkedIn](https://www.linkedin.com/in/nanru-dai-8b33a9261), [portfolio](https://annanrudai.com/)) and Jacky ([LinkedIn](https://www.linkedin.com/in/jacky-pan-65756430a/), [portfolio](https://www.jackymuyan.com/)).
 
