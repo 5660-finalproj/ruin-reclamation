@@ -18,24 +18,35 @@ README Outline:
 - [Development log](#development-log): [Milestone #1](#milestone-1), [Milestone #2](#milestone-2)
 - [Design doc](design-doc.md), [course instructions](instructions.md)
 
+<details>
+<summary>Visual references from the presentation</summary>
+
+| Ta Prohm, Angkor | Overgrown game environment | Shrine reference |
+| --- | --- | --- |
+| ![Tree roots growing over the stone ruins of Ta Prohm](media/ta-prohm-angkor.jpg) | ![Overgrown jungle ruin used as an environment reference](media/slides/jungle_ruin_reference.jpg) | ![Vegetation surrounding a shrine in Ghost of Tsushima](media/shrine-moss.jpg) |
+
+*Reference images from slide 2 of the [project presentation](https://docs.google.com/presentation/d/1TZMQq22xaSS-fwR3XLGjVHRV-FQdJqB1hWQAYajJ2M0/edit). These are visual references, not project renders. The figures below reuse the presentation's original images and animations; repeated slide images share the same local file.*
+
+</details>
+
 ## Final results
+
+[![Hero render of English ivy growing over a stone ruin and rubble](media/final/vein_ruin_hero_age05_ivy09_2k.png)](media/final/vein_ruin_hero_age05_ivy09_2k.png)
+
+*Karma render with ruin `age` at 0.5 and ivy `age` at 0.9. Click the image to view it at full resolution (2048 × 1152).*
 
 ### More shots
 
-Five shorter shots, each made for one question. Click a gif for the mp4. The preview gifs are 512x288; the mp4s are the full renders (512 to 2048 wide).
+Four shorter shots, each made for one question. Click a GIF to open its full render.
 
 <table>
 <tr>
 <td width="50%" valign="top"><a href="media/structure/final/ruin_timeline_age_0_to_1.mp4"><img src="media/final/more_collapse_only.gif" width="100%" alt="Collapse only"></a><br><b>Collapse only</b><br>The wall alone, <code>age</code> 0 to 1 in timeline mode. Structure HDA only.</td>
-<td width="50%" valign="top"><a href="media/ruin_vine_performance_karma_2k_10s.mp4"><img src="media/final/more_ivy_on_still_ruin.gif" width="100%" alt="Ivy on a still ruin"></a><br><b>Ivy on a still ruin</b><br>The ruin held at one <code>age</code> while the ivy grows from 0 to 1.</td>
+<td width="50%" valign="top"><a href="media/ruin_vine_uniform_growth_karma_1k_10s.mp4"><img src="media/vegetation/ivy-mesh-growth-loop.gif" width="100%" alt="Mesh ivy growing over a still ruin"></a><br><b>Ivy on a still ruin</b><br>The ruin held at one <code>age</code> while the mesh ivy grows from 0 to 1.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="media/vegetation/vein_ruin_grow_collapse_fixed_512_5s.mp4"><img src="media/final/more_grow_and_collapse.gif" width="100%" alt="Ivy and collapse together"></a><br><b>Ivy and collapse together</b><br>The ivy follows the wall's <code>age</code>, so it spreads while the bricks fall.</td>
 <td width="50%" valign="top"><a href="media/vegetation/vein_ruin_dynamic_combine_mesh_1024_full_240f.mp4"><img src="media/final/more_ivy_then_collapse.gif" width="100%" alt="Ivy first, then collapse"></a><br><b>Ivy first, then collapse</b><br>The ivy grows over the intact wall, then the wall collapses under it.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="media/vegetation/vein_ruin_growth_slowdown20_full_ivy_512_5s.mp4"><img src="media/final/more_ivy_on_rubble.gif" width="100%" alt="Ivy on the rubble"></a><br><b>Ivy on the rubble</b><br>The wall fully down (<code>age</code> near 1); the ivy spreads over the pile.</td>
-<td width="50%"></td>
 </tr>
 </table>
 
@@ -55,7 +66,21 @@ The same wall at five ages in the default mode (one settled sim per `age`), same
 
 ### Vegetation (Jacky)
 
-_TBD_
+Procedural English ivy grows over the standing wall and rubble. The vines choose routes along a walk graph, branch recursively, and sprout mesh leaves as `age` increases. The wall and ivy can share one `age` or use separate curves, so the same setup can show growth on a fixed ruin, growth during collapse, or a fully overgrown wall falling apart.
+
+<img src="media/vegetation/ivy-mesh-growth-loop.gif" alt="Mesh ivy growing over a still ruin" width="100%">
+
+*The wall stays at a fixed age while the mesh ivy grows from 0 to 1.* [Open GIF](media/vegetation/ivy-mesh-growth-loop.gif) · [Watch MP4](media/ruin_vine_uniform_growth_karma_1k_10s.mp4)
+
+The [grow-and-collapse shot](media/vegetation/vein_ruin_grow_collapse_fixed_512_5s.mp4) and [ivy-first collapse shot](media/vegetation/vein_ruin_dynamic_combine_mesh_1024_full_240f.mp4) explore different timing. An experimental dynamic version uses Vellum hair guides to let vines sag as their supporting bricks fall; this is separate from the procedural growth controller.
+
+The static-ruin age comparison from slide 13 keeps the wall fixed while the ivy grows:
+
+| Ivy `age` = 0 | Ivy `age` = 0.5 | Ivy `age` = 1 |
+| --- | --- | --- |
+| ![Static ruin with ivy age 0](media/slides/ivy_age_0.png) | ![Static ruin with ivy age 0.5](media/slides/ivy_age_0_5.png) | ![Static ruin with ivy age 1](media/slides/ivy_age_1.png) |
+
+See [Dynamic guides](#dynamic-guides) for the animated comparison of ivy growing before and during collapse.
 
 ## How it works
 
@@ -76,7 +101,7 @@ flowchart LR
 
 The growth field and a few ids (`piece`, `fall_age`, `rubble`) are the only contract between the two halves, so each side can be built and tested against the other's HDA or baked exports.
 
-The ivy can follow the wall's `age` (`follow_input_age` on) or take its own keyed `age`. The ivy HDA keeps no state between frames, so the two curves can be keyed apart with no extra sim. The hero shot keys them one after the other: the wall collapses first, and the ivy starts once the rubble has settled.
+The ivy can follow the wall's `age` (`follow_input_age` on) or take its own keyed `age`. The procedural growth controller keeps no state between frames, so the two curves can be keyed apart with no extra growth sim. The experimental Vellum guide branch adds a separate dynamics simulation. The planned hero sequence keys the two ages one after the other: the wall collapses first, and the ivy starts once the rubble has settled.
 
 ### Structure (Anna)
 
@@ -106,6 +131,13 @@ Each course is filled left to right:
 ![brick variation off and on](media/structure/final/ruin_final_variation.png)
 
 *Regular running bond vs mixed brick lengths (`brick_variation` 0 and 1), both at `age` 0.*
+
+<details>
+<summary>Additional brick-variation comparison from slide 3</summary>
+
+![Presentation comparison of regular and varied brick layouts](media/slides/brick_variation_comparison.png)
+
+</details>
 
 #### Stability and the collapse schedule
 
@@ -257,7 +289,106 @@ The growth field is the handoff to the vegetation side: three point attributes i
 
 ### Vegetation (Jacky)
 
-_TBD_
+#### English ivy leaves
+
+The leaf starts as an L-system: branching lines form its veins, and the vein endpoints define the lobed blade outline. That outline is turned into a mesh and remeshed. The blade and veins receive the same deformation so they bend together, with stronger displacement near the edges to give the leaf a rippled shape.
+
+<img src="media/vegetation/leaf.png" alt="Procedural ivy leaf mesh and branching veins" width="520">
+
+##### Growth with age
+
+As `age` increases, each vine extends along its attachment curve from root to tip. The branch's `local_age` controls how much of that curve is visible. Leaves start growing when the vine reaches their attachment position, `vine_u`, so leaves near the root develop before leaves near the tip. Each leaf has its own elapsed growth time and a normalized `leaf_growth` in [0, 1]; this is separate from the whole plant's `age`.
+
+| Leaf growth stage | Geometry behavior |
+| --- | --- |
+| `0 <= leaf_growth < 1` | Generate the blade and veins for each growing leaf using `generations = 6 * leaf_growth`, and scale the mesh by `leaf_growth`. |
+| `leaf_growth = 1` | Instance the shared mature mesh generated with six L-system iterations. Each instance keeps its own placement, orientation and size. |
+
+Color has its own age progression. `leaf_color_age` drives a ramp from light yellow-green on young leaves to dark green on older leaves. It advances during unfolding and continues after `leaf_growth` reaches 1, so a leaf can finish growing geometrically and keep darkening without rebuilding its mature mesh. In the demo controller, `leaf_unfold_seconds` sets the growth duration, `leaf_darken_time_scale` sets the additional darkening duration relative to it, and `young_leaf_color` / `mature_leaf_color` set the two colors.
+
+##### Attachment direction and sunlight response
+
+The vine follows the growth direction of its attachment curve. At each leaf attachment, the curve tangent provides the forward direction; the supporting surface normal provides the outward reference. The leaf stalks alternate to either side of that direction, and the blade is oriented consistently with its stalk. In the final demo, `vein_tangent`, `vein_normal` and `leaf_tip_direction` define this frame, which is shared by growing and mature leaves so the switch to a reused mesh does not change their orientation.
+
+The standalone setup in `houdini/scene/english_ivy.hipnc` also adjusts leaf orientation after attachment: leaves receive a fixed random roll, droop more as they mature, and turn slightly toward the light. `DirectionLight_` adds a turn of up to 10 degrees toward the light's side, changing the blade normal as well as its orientation. This is the standalone asset's light-response behavior; the saved final demo uses the explicit curve-and-support frame described above instead of that extra light-driven turn.
+
+[![Procedural ivy stem and leaves growing along a curve](media/vegetation/m1_vegetation.gif)](media/vegetation/m1_vegetation.mov)
+
+*Leaf and stem growth animation from slide 9. Click for the original video.*
+
+#### Walk graph and path selection
+
+Walkable curves form a graph whose points are nodes and whose segments are edges. The search prioritizes progress toward the sun target, then height gain, and uses support, moisture, crevices, local sunlight and turn scores to resolve ties. It can look ahead several edges to find a route around a brick corner.
+
+| Point attributes on the scored graph | Meaning |
+| --- | --- |
+| `neighbors`, `candidate_nodes`, `candidate_ids` | connected graph points, candidate destinations and their identifiers |
+| `sun_direction`, `sun_target`, `sun_target_distance`, `sun_target_valid` | each source point's sun target and whether it is valid |
+| `candidate_sun_distances`, `candidate_sun_gains`, `candidate_score_sun_distance` | distance remaining to the sun target and the gain from moving toward it |
+| `candidate_height_gains`, `candidate_score_up` | vertical gain from the candidate step |
+| `neighbor_edge_stable`, `candidate_edge_stable`, `candidate_score_hold` | whether the route has edge support and its weighted contribution |
+| `moisture`, `score_moisture` | local moisture and its weighted contribution |
+| `crevice`, `score_crevice` | local crevice value and its weighted contribution |
+| `sunlight`, `score_sunlight` | local sunlight exposure and its weighted contribution |
+| `score_environment` | sum of `score_moisture`, `score_crevice` and `score_sunlight` |
+| `incoming_nodes`, `incoming_directions`, `candidate_directions`, `candidate_score_turn` | incoming/outgoing directions and the weighted preference for continuing straight |
+| `candidate_scores` | turn score + support score + the destination's environment score |
+| `ground_neighbors`, `ground_seam`, `ground_seam_distance`, `candidate_ground_scores` | ground routes and their scores, which favor brick seams |
+
+The `annual_rain_probability` parameter shifts ivy growth toward the ground by assigning a share of the starting roots to ground-only routes. A value of `0.3` allocates 3 out of 10 requested roots to those routes. See the [vegetation controls](#vegetation-hda-jacky).
+
+When vines from different plants share a graph node, `stack_index` sets their stacking order so they do not overlap exactly. `vine_count` records how many plants use that node.
+
+#### Recursive branching and age
+
+As a vine advances, it can create a new branch. That branch is added to a shared growth queue and processed later; it can then produce branches of its own. Growth stops when the queue is empty or the maximum step budget is reached. Branch probability and seed change the branching pattern, while the path weights change which routes the shoots prefer.
+
+The controller's `age` reveals growth along the generated vines and drives leaf development. With `follow_input_age` enabled, it reads the ruin's detail `age`; disabling it lets the ivy grow over a fixed ruin or use a different timing curve from the wall.
+
+#### Off-wall growth
+
+| Stage | Output |
+| --- | --- |
+| **1. Ruin mesh** | <img src="media/slides/off_wall_ruin.png" alt="Input ruin mesh for off-wall growth" width="560"> |
+| **2. Cloth simulation over fallen bricks** | <img src="media/slides/off_wall_cloth.png" alt="Cloth surface draped over the fallen bricks" width="560"> |
+| **3. Build the walk graph** | <img src="media/slides/off_wall_walk_graph.png" alt="Connected walk graph over the wall and draped surface" width="560"> |
+| **4. Find vine paths** | <img src="media/slides/off_wall_paths.png" alt="Vine routes selected from the walk graph" width="560"> |
+| **5. Grow ivy along the paths** | <img src="media/slides/off_wall_ivy.png" alt="Ivy generated along the selected on-wall and off-wall routes" width="560"> |
+
+#### Dynamic guides
+
+The system computes each vine's full path before the collapse, resamples it into a guide, and records the bricks supporting each guide point in `ivy_support_ids[]`. A guide point detaches once all of its supporting bricks have fallen. Vellum then lets the released sections bend and sag. In each frame, `age` determines how far the ivy has grown along the original path, and the visible stems and leaves follow the simulated guide, including sections that have already detached.
+
+| Established ivy, then collapse | Ivy grows during collapse |
+| --- | --- |
+| ![Established ivy sags as the wall collapses](media/slides/ivy_then_collapse.gif) | ![Ivy keeps growing along simulated guides as the bricks fall](media/vegetation/vein_ruin_demo_dynamic_karma_1080p_partial_202f.gif) |
+
+| Frame 1: attached guides | Frame 120: sagging guides |
+| --- | --- |
+| ![Vine guides attached to the standing wall at frame 1](media/slides/dynamic_guides_frame_001.png) | ![Vine guides sagging as supports fall at frame 120](media/slides/dynamic_guides_frame_120.png) |
+
+*The guide geometry at frames 1 and 120 shows where the ivy detaches and sags.*
+
+#### Mesh leaves versus sprites
+
+The presentation compares the procedural mesh leaves with image-based leaf sprites. In that render comparison, the sprite version took longer, so fewer polygons did not automatically mean a faster render. Alpha handling was a possible explanation, not a measured cause. Mesh leaves also retain the modeled blade silhouette and vein geometry used in the close-up above.
+
+| Sprite leaves | Mesh leaves |
+| --- | --- |
+| ![Ivy growth rendered with image-based leaf sprites](media/slides/ivy_sprite_growth.gif) | ![Ivy growth rendered with procedural mesh leaves](media/vegetation/ivy-mesh-growth-loop.gif) |
+
+*The animated comparison from slide 20. The sprite animation also appears in slides 4, 7 and 23; the mesh animation also appears in slide 14.*
+
+<details>
+<summary>Leaf assets used in the presentation comparison</summary>
+
+| Sprite 1 | Sprite 2 | Sprite 3 | Sprite 4 |
+| --- | --- | --- | --- |
+| ![Green lobed ivy leaf sprite](media/slides/ivy_sprite_leaf_01.png) | ![Light-green ivy leaf sprite](media/slides/ivy_sprite_leaf_02.png) | ![Dark-green pointed ivy leaf sprite](media/slides/ivy_sprite_leaf_03.png) | ![Muted-green ivy leaf sprite](media/slides/ivy_sprite_leaf_04.png) |
+
+*Sprite artwork: ChatGPT, as credited in slide 20. The procedural mesh leaf shown in [English ivy leaves](#english-ivy-leaves) was created by Jacky.*
+
+</details>
 
 ## Using the HDAs
 
@@ -349,11 +480,39 @@ Output: one mesh (standing wall + rubble, no ground). The ones meant for the veg
 
 ### Vegetation HDA (Jacky)
 
-_TBD_
+Install `houdini/hda/vein_growth_controller.hdanc` and create **Vein Growth Controller** (`muyan::vein_growth_controller::1.0`). It has two required inputs:
+
+1. **Ruin Wall:** the structure mesh carrying the growth field and detail `age`.
+2. **Mature Leaf Geometry:** the leaf mesh to place along the vines. The procedural leaf setup is in `houdini/scene/english_ivy.hipnc`.
+
+For the assembled setup, open `houdini/scene/vein_ruin_demo.hipnc`. It includes the wall, ivy controller, camera and lighting described in [Demo scenes](#demo-scenes). Use the `OUT_WALL_AND_IVY` render path; the separate dynamic preview branch requires its external cache.
+
+For growth on a static ruin, hold the wall's `age` fixed, turn **Follow Input Age** off, and key **Ivy Age** from 0 to 1. To share the wall's age, enable **Follow Input Age**. Animating the wall's collapse still requires its own `timeline_mode` workflow.
+
+<details>
+<summary>Main vegetation controls</summary>
+
+| Controls | Parameters | Effect |
+| --- | --- | --- |
+| Growth timing | `follow_input_age`, `age` | follow the input's age or use a separate ivy age |
+| Roots | `spawn_count`, `spawn_seed` | root count and spawn variation |
+| Rainy-weather ratio (demo scene controller) | `annual_rain_probability` | 0–1 share of requested roots assigned to ground-only growth, rounded to a whole root count; `spawn_seed` controls the repeatable assignment |
+| Branching | `path_max_steps`, `path_branch_probability`, `path_branch_seed` | growth budget, branch frequency and repeatable variation |
+| Path direction | `path_up_weight`, `path_turn_weight` | favor upward growth and continuation of the current direction |
+| Growth field | `path_wet_weight`, `path_crevice_weight`, `path_hold_weight` | weight moisture, crevices and edge support |
+| Light | `path_light_weight`, `path_sun_direction` | sunlight preference and direction toward the sun |
+| Surface spacing | `path_mortar_gap`, `path_clearance`, `path_stack_offset` | mortar gap, surface offset and separation of stacked vines |
+| Leaves | `ivy_veinDensity`, `ivy_seed`, `ivy_sizeMin`, `ivy_sizeMax` | leaf density, variation and size range |
+| Leaf shape and orientation | `ivy_leafTiltMin`, `ivy_leafTiltMax`, `ivy_veinCurve`, `ivy_DirectionLight` | leaf tilt, curvature and light direction |
+
+</details>
+
+The Vellum collapse experiment is a separate scene workflow, not a mode enabled by these growth controls. When opening a combined HDA, check the embedded structure-definition caveat below.
 
 ### Known limitations
 
-- Collapse and growth play one after the other. In a real ruin they interleave (plants grow, more of the wall falls, plants grow back over the rubble); that order was not attempted.
+- Growth and collapse can overlap in the timing experiments, but the interaction is still one-way: the ivy responds to the ruin. Roots do not loosen bricks or drive further collapse, and repeated damage and regrowth are not modeled.
+- Dynamic vine sagging is experimental and uses a separate Vellum guide simulation. The final demo scene's dynamic preview branch needs an external cache that is not included in the repo; its procedural render path is independent of that cache.
 - Default mode needs a plain `age` value. A keyframed `age` moves the sim's start frame, so a cook can take minutes. Each value is also its own sim, so rubble can rearrange between nearby ages. To animate, use `timeline_mode`.
 - In timeline mode a few bricks land on the wall stumps instead of the ground, and a fast `age` curve can stack them too high.
 - Blocks must be axis-aligned and sit on the 0.54 course grid. A mesh input loses detail finer than a brick, and curved, diagonal or very thick (over 1.0) walls lose some blocks already at `age` 0, about a third in a round tower.
@@ -383,7 +542,13 @@ Next time I would build toward one combined shot earlier, so the collapse and th
 
 ### Jacky (vegetation)
 
-_TBD_
+The main design decision was to separate pathfinding from ivy generation. The pathfinding system produces curves and growth attributes, while the ivy system turns those curves into English ivy stems and leaves. Each plant's growth is evaluated from `age` and its own growth timing. This separation keeps changes to pathfinding independent of the leaf and stem generation logic.
+
+The hardest part was implementing the pathfinding algorithm and the graph data structure behind it. Houdini's shortest-path node alone did not provide the growth behavior I wanted. I needed a graph search that prioritizes progress toward sunlight and upward growth, then uses support, moisture, crevices, local sunlight exposure and directional continuity to compare routes. Building this made the distinction between finding a short route and finding a convincing growth path especially clear.
+
+The mesh-versus-sprite comparison also taught me something unexpected: the sprite version took longer to render in the tested shot, despite its simpler geometry. Alpha handling may explain the difference, but it would need profiling before drawing a general conclusion. For this project, reducing the polygon count did not automatically reduce render time.
+
+With more time, I would develop more detailed leaf behavior and rendering, make the dynamic-guide workflow easier to reproduce, and add the root-pressure feedback described in the original stretch goal. The current system lets the ruin guide the plants; having the plants change the ruin remains future work. Ultimately, I would like to turn this into a reusable SOP that accepts a wider range of input meshes and generates climbing plants over their surfaces.
 
 ## Development log
 
