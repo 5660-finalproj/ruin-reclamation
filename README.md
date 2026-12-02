@@ -686,4 +686,27 @@ Optional input 1: one point per block with `P` (center), `v@scale`, `i@height`, 
 
 #### Jacky (vegetation)
 
-_TBD_
+##### Progress
+
+I implemented basic pathfinding by building a walk graph from brick edges and resampling the selected vine curves at even intervals. The saved milestone scene also connects some exposed brick faces, with a scoring bonus for staying on brick edges. Leaf orientation still uses the vine curve and a preset light direction for the whole scene.
+
+| Point attributes | How they affect growth |
+| --- | --- |
+| `kind`, `rubble`, `edgemask` | Select edge points on standing wall bricks. |
+| `center`, `dims` | Reconstruct each brick's outline from its center and dimensions. |
+| `P`, `neighbors` | Give the graph point positions and connections. Differences in `P` determine whether a step goes upward or continues in the same direction. |
+| `id`, `graph_pt`, `root_id` | Break scoring ties, map roots back to the graph, and identify which vine owns each path point. |
+| `stability`, `height_weight`, `spawn_noise` | Select stable starting points, favor lower roots, and vary where the roots appear. |
+| `moisture`, `crevice` | Give higher scores to damp points and points in cracks. |
+| `sunlight`, `on_edge` | Favor exposed points and give brick edges an extra score. |
+| `N`, `outward`, `stack_index` | Sample the wall normal and use it to offset vines from the surface. The stack index separates vines that share a route. |
+| `up`, `radiusnoise` | Set the direction and amount of variation in the vine curve's offset. |
+| `vine_u`, `leaf_growth` | Set each leaf's position along the vine and its growth progress after the vine reaches that point. |
+| `pscale`, `orient` | Set size and rotation at the attachment point. `leaf_growth` scales the leaf and controls how much it droops. |
+| `vein_gen` | Records the L-system generation for each vein point and helps taper the modeled veins toward their tips. |
+
+##### Output
+
+![Milestone 2 ivy growth along brick edges on a fixed ruin](media/vegetation/m2_ivy_pathfinding.gif)
+
+*The ruin stays at `age = 0.5` while the ivy grows from `age = 0` to `1`.*
