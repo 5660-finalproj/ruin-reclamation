@@ -2,13 +2,13 @@
 
 A procedural environment-aging tool for Houdini. Given a stone ruin and one `age` slider, you can see how the edges weather, bricks fall through a rigid-body sim, and ivy grows over what is left. Everything is built as Houdini Digital Assets (HDAs, reusable node networks packaged as a single node with their own parameters) and rendered with Karma, Houdini's renderer.
 
-<!-- Hero render pending: re-render after the synced wall + ivy scene is done.
-![Stone ruin overgrown with ivy](media/final/ruin_and_ivy_final.gif)
+<!-- Hero render pending: uncomment once media/final/ruin_hero.gif is rendered from houdini/scene/ruin_hero.hipnc.
+![Stone ruin collapsing, then overgrown with ivy](media/final/ruin_hero.gif)
 
-Wall and ivy together: one `age` drives both the collapse and the ivy growth. Rendered with Karma.
+The wall collapses in timeline mode (`age` 0 to 0.6 over frames 1-120) and settles; from frame 150 the ivy grows over the still ruin (its own `age` 0 to 1 over frames 150-300). Karma, 1280x720, 300 frames.
 -->
 
-CIS 5660 final project by Anna (structure) and Jacky (vegetation).
+CIS 5660 final project by Anna ([LinkedIn](www.linkedin.com/in/nanru-dai-8b33a9261), [portfolio](https://annanrudai.com/)) and Jacky ([LinkedIn](), [portfolio]()).
 
 README Outline:
 - [Final results](#final-results)
@@ -19,6 +19,13 @@ README Outline:
 - [Design doc](design-doc.md), [course instructions](instructions.md)
 
 ## Final results
+
+### More shots
+
+| Collapse only | Ivy on a still ruin | Ivy first, then collapse |
+| --- | --- | --- |
+| [![collapse only](media/final/more_collapse_only.gif)](media/structure/final/ruin_timeline_age_0_to_1.mp4) | [![ivy on a still ruin](media/final/more_ivy_on_still_ruin.gif)](media/ruin_vine_performance_karma_2k_10s.mp4) | _TBD_ |
+| The wall alone, `age` 0 to 1 in timeline mode. | The ruin held at one `age` while the ivy grows from 0 to 1. | The ivy grows over the intact wall, then the wall collapses under it. |
 
 ### Structure (Anna)
 
@@ -34,12 +41,6 @@ The same wall at five ages in the default mode (one settled sim per `age`), same
 | `age` = 0.75 | `age` = 1 | |
 | ![age 0.75](media/structure/final/ruin_final_75.png) | ![age 1](media/structure/final/ruin_final_10.png) | |
 
-The optional input in use: a square tower built from 220 block center points (a Detail wrangle in the demo scene, `tower_centers__optional_input`, four interlocked walls of 1 x 0.5 x 0.5 bricks) replaces the built-in layout. Stability, collapse and rubble are the same pipeline; every wall falls away from the tower.
-
-| tower, `age` = 0 | tower, `age` = 0.6 |
-| --- | --- |
-| ![tower at age 0](media/structure/final/ruin_input_tower_00.png) | ![tower at age 0.6](media/structure/final/ruin_input_tower_60.png) |
-
 ### Vegetation (Jacky)
 
 _TBD_
@@ -48,12 +49,12 @@ _TBD_
 
 **One `age` value drives everything.** 
 
-The structure HDA turns it into a collapse schedule, weathering and stone color, and hands the vegetation a growth field. The ivy reads the same `age` to decide how far it has grown.
+The structure HDA turns it into a collapse schedule, weathering and stone color, and hands the vegetation a growth field. By default the ivy reads the same `age` to decide how far it has grown.
 
 ```mermaid
 flowchart LR
-    AGE["age"] --> S
-    IN["block points (optional input)"] --> S
+    IN["block points or a mesh (optional input)"] --> S
+    AGE["AGE"] --> S
     S["ruin_structure HDA<br>layout, stability, fall_age,<br>Bullet rubble, weathering, color"] --> F["growth field<br>moisture / crevice /<br>ambient occlusion"]
     F --> V["ivy HDA"]
     AGE --> V
@@ -63,11 +64,13 @@ flowchart LR
 
 The growth field and a few ids (`piece`, `fall_age`, `rubble`) are the only contract between the two halves, so each side can be built and tested against the other's HDA or baked exports.
 
+The ivy can follow the wall's `age` (`follow_input_age` on) or take its own keyed `age`. The ivy HDA keeps no state between frames, so the two curves can be keyed apart with no extra sim. The hero shot keys them one after the other: the wall collapses first, and the ivy starts once the rubble has settled.
+
 ### Structure (Anna)
 
 #### Layout
 
-Every image in this README uses the built-in test wall. It is generated in one wrangle (`brick_centers`) as one point per block, so the same pipeline can take its blocks from the optional input instead (see [Using the HDAs](#using-the-hdas)).
+Every image in Final results and How it works uses the built-in test wall. It is generated in one wrangle (`brick_centers`) as one point per block, so the same pipeline can take its blocks from the optional input instead (see [Using the HDAs](#using-the-hdas)).
 
 The test wall has:
 
@@ -251,17 +254,39 @@ _TBD_
 | Scene | What it shows |
 | --- | --- |
 | `houdini/scene/ruin_vein_combine_dynamic.hipnc` | Wall + ivy shot: the ruin is held at one `age` and the ivy grows over the 240-frame shot |
-| `houdini/scene/ruin_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall |
+| `houdini/scene/ruin_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall. Also holds the two optional-input examples, `tower_centers__optional_input` and `house_mesh__optional_input`, left unconnected |
+<!-- | `houdini/scene/ruin_hero.hipnc` | Hero shot, 300 frames: `ruin_structure` in timeline mode with `age` keyed 0 at frame 1 to 0.6 at frame 120; the ivy with `follow_input_age` off and its own `age` keyed 0 at frame 150 to 1 at frame 300. Fixed camera, Karma at 1280x720 | -->
 
-Timings on the test wall (135 bricks, Performance Monitor in hython): the structure cooks in about 2 s at age 0 and 12-16 s at age 0.5-1, of which the SOP work is 1.7-2.3 s (RBD Material Fracture about 1.2 s, packing the fallen bricks up to 0.8 s) and the rest is the Bullet settle. The `vein_growth_controller` ivy adds 1-5 s on top and does not re-cook the wall. The 240-frame timeline-mode collapse sims in about 6 minutes.
+Timings on the test wall (135 bricks): a single `age` value cooks in a few seconds when little has fallen and in roughly 15-20 s once most of the wall is down. Almost all of that is the Bullet settle; of the SOP nodes, only RBD Material Fracture and packing the fallen bricks take more than a fraction of a second. The ivy adds a few seconds on top and does not re-cook the wall. The 240-frame timeline-mode collapse sims in about 6 minutes.
 
 ### ruin_structure
 
 Install `houdini/hda/ruin_structure.hdanc`. The HDA has a Help page with the same information as below.
 
-Input 1 (optional): one point per block with these point attributes, written in VEX notation where `v@` marks a vector attribute and `i@` an integer one: `P` (block center), `v@scale` (block size), `i@height` (course index, 0 on the ground) and `i@kind` (0 wall brick, 1 column drum). Missing attributes default to a 1 x 0.5 x 0.5 brick. With nothing connected, the built-in test wall is used.
+Input 1 (optional) takes either block points or a mesh. With nothing connected, the built-in test wall is used.
 
-Input blocks must follow the built-in wall's conventions: boxes aligned with the x and z axes (a block's long axis is whichever of `scale.x` / `scale.z` is larger), courses 0.54 apart in y with block centers at `0.25 + height * 0.54`, and a 0.04 gap between neighbors. The support test looks for blocks whose top touches the block's bottom within 0.06, so other course heights are not held up and fall at once. `tower_centers__optional_input` in the demo scene is a working example (square tower, interlocked corners, staggered joints).
+- Block points: one point per block with these point attributes, written in VEX notation where `v@` marks a vector attribute and `i@` an integer one: `P` (block center), `v@scale` (block size), `i@height` (course index, 0 on the ground) and `i@kind` (0 wall brick, 1 column drum). Missing attributes default to a 1 x 0.5 x 0.5 brick.
+
+- Mesh: a closed polygon mesh standing on the ground plane (y = 0), such as a blockout of the building. `voxel_centers` and `voxel_dedupe` turn it into blocks on the built-in brick grid:
+  - A signed distance field of the mesh (VDB, voxel size 0.1) keeps the grid cells whose centers are inside the mesh.
+  - Bricks run along the wall. The HDA samples the distance field on both sides in x and in z; the side where the surface is closer is the wall's face.
+  - Odd courses shift half a brick so joints stagger. A run that ends between two cells gets a half brick, so the course above keeps its support.
+  - At corners, even courses keep the bricks along x and odd courses the bricks along z, so the corners interlock. The other brick is trimmed to the part that does not overlap, so no two blocks intersect.
+  - Walls 0.5 to 0.8 thick give one row of bricks, walls about 1.0 thick two rows. Thicker, diagonal or curved walls lose some blocks already at `age` 0.
+  - `pick_input` checks whether the input has primitives, so points and meshes need no parameter change.
+
+Input blocks must follow the built-in wall's conventions: boxes aligned with the x and z axes (a block's long axis is whichever of `scale.x` / `scale.z` is larger), courses 0.54 apart in y with block centers at `0.25 + height * 0.54`, and a 0.04 gap between neighbors. The support test looks for blocks whose top touches the block's bottom within 0.06, so other course heights are not held up and fall at once.
+
+Two examples, both in the demo scene and unconnected until you plug one into input 1. 
+- The tower is block points: a Detail wrangle (`tower_centers__optional_input`) builds 220 centers for four walls of 1 x 0.5 x 0.5 bricks with interlocked corners and staggered joints. 
+- The house is a mesh: a Box minus a Box (`house_mesh__optional_input`, 7 x 6 x 5 outside, 0.8 thick walls) that voxelizes into 424 blocks: 304 full bricks, 76 half bricks at run ends and 44 blocks trimmed where two walls meet. 
+
+Nothing falls at `age` 0 in either one, and every wall falls away from the building.
+
+| input (viewport) | `age` = 0 | `age` = 0.6 |
+| --- | --- | --- |
+| ![tower input points](media/structure/final/ruin_input_tower_raw.png) | ![tower at age 0](media/structure/final/ruin_input_tower_00.png) | ![tower at age 0.6](media/structure/final/ruin_input_tower_60.png) |
+| ![house input mesh](media/structure/final/ruin_input_house_raw.png) | ![house at age 0](media/structure/final/ruin_input_house_00.png) | ![house at age 0.6](media/structure/final/ruin_input_house_60.png) |
 
 <details>
 <summary>Parameters (13, in four folders: Decay, Weathering, Layout, Color)</summary>
@@ -315,13 +340,12 @@ _TBD_
 
 ### Known limitations
 
-- In the default mode, `age` must be a plain value, not keyframed. The sim's start frame is computed from `age`, so a keyframed `age` makes it change with time, and a cook can take many minutes or give a wrong pile. For stills, delete the keys and type `age` in; for animation, use `timeline_mode`.
-- In the default mode, rubble is deterministic for a given `age` but not continuous across `age`. Use `timeline_mode` for an animated `age`; it gives a different, continuous pile for the same `age`.
-- In timeline mode a few bricks come to rest on the stumps of the wall instead of the ground. They are supported, not floating, but a very fast `age` curve can leave them stacked higher than a real collapse would.
-- Input is block center points on the built-in grid (axis-aligned boxes, courses 0.54 apart); rotated blocks, curved walls or other course heights are not supported. Voxelizing an arbitrary mesh into such blocks is not done yet, so a sculpted single mesh does not work.
-- Fragments are convex Voronoi cells with flat interior faces; standing bricks do not chip.
-- The support rule measures overlap length only, with no torque, so a long brick balanced on one short brick in the middle counts as supported.
-- `ruinivycomplete.hdanc` carries its own embedded copy of `ruin_structure`, older than `houdini/hda/ruin_structure.hdanc` (no `timeline_mode`). Install only one of them per session, or Houdini uses whichever definition loads first.
+- Collapse and growth play one after the other. In a real ruin they interleave (plants grow, more of the wall falls, plants grow back over the rubble); that order was not attempted.
+- Default mode needs a plain `age` value. A keyframed `age` moves the sim's start frame, so a cook can take minutes. Each value is also its own sim, so rubble can rearrange between nearby ages. To animate, use `timeline_mode`.
+- In timeline mode a few bricks land on the wall stumps instead of the ground, and a fast `age` curve can stack them too high.
+- Blocks must be axis-aligned and sit on the 0.54 course grid. A mesh input loses detail finer than a brick, and curved, diagonal or very thick (over 1.0) walls lose some blocks already at `age` 0, about a third in a round tower.
+- Fragments have flat interior faces, and standing bricks do not chip.
+- Support counts overlap length only, not torque, so a long brick balanced on a short one in the middle stays up.
 
 ## Post mortem
 
@@ -337,7 +361,7 @@ Agreeing on the attribute contract in week 1 paid off: each side could build and
 
 Everything in the core plan works (stability score, cascade, edge weathering, growth field, HDA), along with the week 2-3 items: optional block input, doorway / window / L-corner, stone darkening with `age`, Bullet rubble, irregular layout and fragments. Timeline mode was not planned; it came out of the final week.
 
-Voxelizing an arbitrary input mesh and the root-pressure stretch goal did not make it, because the last week went to the collapse sim. Voxelizing does not affect the current renders, so it may still be added after the rest is finished.
+Voxelizing an input mesh was added on the last day, after the collapse sim was done: it snaps a mesh onto the brick grid, so axis-aligned walls work and curved ones do not. The root-pressure stretch goal did not make it.
 
 The hardest part was the timeline-mode sim: bricks kept launching into the air until the cause turned out to be the collider changing topology (see [Timeline mode](#timeline-mode)).
 
