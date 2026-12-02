@@ -22,10 +22,22 @@ README Outline:
 
 ### More shots
 
-| Collapse only | Ivy on a still ruin | Ivy first, then collapse |
-| --- | --- | --- |
-| [![collapse only](media/final/more_collapse_only.gif)](media/structure/final/ruin_timeline_age_0_to_1.mp4) | [![ivy on a still ruin](media/final/more_ivy_on_still_ruin.gif)](media/ruin_vine_performance_karma_2k_10s.mp4) | _TBD_ |
-| The wall alone, `age` 0 to 1 in timeline mode. | The ruin held at one `age` while the ivy grows from 0 to 1. | The ivy grows over the intact wall, then the wall collapses under it. |
+Five shorter shots, each made for one question. Click a gif for the mp4. The preview gifs are 512x288; the mp4s are the full renders (512 to 2048 wide).
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="media/structure/final/ruin_timeline_age_0_to_1.mp4"><img src="media/final/more_collapse_only.gif" width="100%" alt="Collapse only"></a><br><b>Collapse only</b><br>The wall alone, <code>age</code> 0 to 1 in timeline mode. Structure HDA only.</td>
+<td width="50%" valign="top"><a href="media/ruin_vine_performance_karma_2k_10s.mp4"><img src="media/final/more_ivy_on_still_ruin.gif" width="100%" alt="Ivy on a still ruin"></a><br><b>Ivy on a still ruin</b><br>The ruin held at one <code>age</code> while the ivy grows from 0 to 1.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="media/vegetation/vein_ruin_grow_collapse_fixed_512_5s.mp4"><img src="media/final/more_grow_and_collapse.gif" width="100%" alt="Ivy and collapse together"></a><br><b>Ivy and collapse together</b><br>The ivy follows the wall's <code>age</code>, so it spreads while the bricks fall.</td>
+<td width="50%" valign="top"><a href="media/vegetation/vein_ruin_dynamic_combine_mesh_1024_full_240f.mp4"><img src="media/final/more_ivy_then_collapse.gif" width="100%" alt="Ivy first, then collapse"></a><br><b>Ivy first, then collapse</b><br>The ivy grows over the intact wall, then the wall collapses under it.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="media/vegetation/vein_ruin_growth_slowdown20_full_ivy_512_5s.mp4"><img src="media/final/more_ivy_on_rubble.gif" width="100%" alt="Ivy on the rubble"></a><br><b>Ivy on the rubble</b><br>The wall fully down (<code>age</code> near 1); the ivy spreads over the pile.</td>
+<td width="50%"></td>
+</tr>
+</table>
 
 ### Structure (Anna)
 
@@ -254,6 +266,7 @@ _TBD_
 | Scene | What it shows |
 | --- | --- |
 | `houdini/scene/ruin_vein_combine_dynamic.hipnc` | Wall + ivy shot: the ruin is held at one `age` and the ivy grows over the 240-frame shot |
+| `houdini/scene/vein_ruin_demo.hipnc` | Jacky's final scene (41 MB, every HDA embedded): `ruin_structure` held at `age` 0.5 with the L-corner, the ivy controller as a subnet, a fixed camera at 1280x720 and Karma lights. Its dynamic preview cache is not in the repo, so that branch errors; the render path (`OUT_WALL_AND_IVY`) does not use it |
 | `houdini/scene/ruin_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall. Also holds the two optional-input examples, `tower_centers__optional_input` and `house_mesh__optional_input`, left unconnected |
 <!-- | `houdini/scene/ruin_hero.hipnc` | Hero shot, 300 frames: `ruin_structure` in timeline mode with `age` keyed 0 at frame 1 to 0.6 at frame 120; the ivy with `follow_input_age` off and its own `age` keyed 0 at frame 150 to 1 at frame 300. Fixed camera, Karma at 1280x720 | -->
 
@@ -346,6 +359,7 @@ _TBD_
 - Blocks must be axis-aligned and sit on the 0.54 course grid. A mesh input loses detail finer than a brick, and curved, diagonal or very thick (over 1.0) walls lose some blocks already at `age` 0, about a third in a round tower.
 - Fragments have flat interior faces, and standing bricks do not chip.
 - Support counts overlap length only, not torque, so a long brick balanced on a short one in the middle stays up.
+- `ruinivycomplete.hdanc` and `vein_ruin_demo.hdanc` each carry their own embedded copy of `ruin_structure::1.0`, older than `houdini/hda/ruin_structure.hdanc` (the first has no `timeline_mode`; the second has it but not the stable noise seeding or the mesh input). Install only one `ruin_structure` per session, or Houdini uses whichever definition loads first.
 
 ## Post mortem
 

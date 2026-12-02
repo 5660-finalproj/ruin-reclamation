@@ -20,3 +20,4 @@ ue/**/*.sln
 # OS / editor
 Thumbs.db
 .DS_Store
+media/**/hero_frames/
