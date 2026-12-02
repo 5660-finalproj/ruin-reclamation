@@ -2,11 +2,9 @@
 
 A procedural environment-aging tool for Houdini. Given a stone ruin and one `age` slider, you can see how the edges weather, bricks fall through a rigid-body sim, and ivy grows over what is left. Everything is built as Houdini Digital Assets (HDAs, reusable node networks packaged as a single node with their own parameters) and rendered with Karma, Houdini's renderer.
 
-<!-- Hero render pending: uncomment once media/final/ruin_hero.gif is rendered from houdini/scene/ruin_hero.hipnc.
-![Stone ruin collapsing, then overgrown with ivy](media/final/ruin_hero.gif)
+[![Stone ruin collapsing, then overgrown with ivy](media/final/ruin_hero.gif)](media/final/ruin_hero.mp4)
 
-The wall collapses in timeline mode (`age` 0 to 0.6 over frames 1-120) and settles; from frame 150 the ivy grows over the still ruin (its own `age` 0 to 1 over frames 150-300). Karma, 1280x720, 300 frames.
--->
+The wall collapses in timeline mode (`age` 0 to 0.6 over frames 1-120) and settles; from frame 150 the ivy grows over the still ruin (its own `age` 0 to 1 over frames 150-300). One scene, one render: Karma XPU, 1280x720, 300 frames at 24 fps. Click the animation for the [mp4](media/final/ruin_hero.mp4); the last frame is also saved as a [still](media/final/ruin_hero_still.png).
 
 CIS 5660 final project by Anna ([LinkedIn](www.linkedin.com/in/nanru-dai-8b33a9261), [portfolio](https://annanrudai.com/)) and Jacky ([LinkedIn](), [portfolio]()).
 
@@ -399,7 +397,7 @@ The presentation compares the procedural mesh leaves with image-based leaf sprit
 | `houdini/scene/ruin_vein_combine_dynamic.hipnc` | Wall + ivy shot: the ruin is held at one `age` and the ivy grows over the 240-frame shot |
 | `houdini/scene/vein_ruin_demo.hipnc` | Jacky's final scene (41 MB, every HDA embedded): `ruin_structure` held at `age` 0.5 with the L-corner, the ivy controller as a subnet, a fixed camera at 1280x720 and Karma lights. Its dynamic preview cache is not in the repo, so that branch errors; the render path (`OUT_WALL_AND_IVY`) does not use it |
 | `houdini/scene/ruin_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall. Also holds the two optional-input examples, `tower_centers__optional_input` and `house_mesh__optional_input`, left unconnected |
-<!-- | `houdini/scene/ruin_hero.hipnc` | Hero shot, 300 frames: `ruin_structure` in timeline mode with `age` keyed 0 at frame 1 to 0.6 at frame 120; the ivy with `follow_input_age` off and its own `age` keyed 0 at frame 150 to 1 at frame 300. Fixed camera, Karma at 1280x720 | -->
+| `houdini/scene/ruin_hero.hipnc` | Hero shot, 300 frames: `ruin_structure` in timeline mode with `age` keyed 0 at frame 1 to 0.6 at frame 120; the ivy with `follow_input_age` off and its own `age` keyed 0 at frame 150 to 1 at frame 300. Fixed camera, Karma at 1280x720 |
 
 Timings on the test wall (135 bricks): a single `age` value cooks in a few seconds when little has fallen and in roughly 15-20 s once most of the wall is down. Almost all of that is the Bullet settle; of the SOP nodes, only RBD Material Fracture and packing the fallen bricks take more than a fraction of a second. The ivy adds a few seconds on top and does not re-cook the wall. The 240-frame timeline-mode collapse sims in about 6 minutes.
 
