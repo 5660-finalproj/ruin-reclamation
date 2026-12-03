@@ -2,7 +2,7 @@
 
 A procedural environment-aging tool for Houdini. Given a stone ruin, `age` drives how the edges weather, bricks fall through a rigid-body sim, and ivy grows over what is left. The wall and the ivy can share one `age` slider or be keyed on separate curves. Everything is built as Houdini Digital Assets (HDAs, reusable node networks packaged as a single node with their own parameters) and rendered with Karma, Houdini's renderer.
 
-[![The brick wall collapses over five seconds, then English ivy grows over the rubble for ten seconds](media/final/ruin_drop5_grow10_preview.gif)](media/vegetation/vein_ruin_drop5_grow10_2k_15s.mp4)
+[![The brick wall collapses over five seconds, then English ivy grows over the rubble for ten seconds](media/hero/ruin_drop5_grow10_preview.gif)](media/vegetation/vein_ruin_drop5_grow10_2k_15s.mp4)
 
 *The wall collapses from `age` 0 to 0.5 in the first five seconds. For the next ten seconds, the camera and rubble hold their positions while ivy grows from `age` 0 to 1. The 1080p Karma render was upscaled to 2048x1152 for the [15-second MP4](media/vegetation/vein_ruin_drop5_grow10_2k_15s.mp4).*
 
@@ -21,7 +21,7 @@ README Outline:
 
 | Ta Prohm, Angkor | Overgrown game environment | Shrine reference |
 | --- | --- | --- |
-| ![Tree roots growing over the stone ruins of Ta Prohm](media/ta-prohm-angkor.jpg) | ![Overgrown jungle ruin used as an environment reference](media/slides/jungle_ruin_reference.jpg) | ![Vegetation surrounding a shrine in Ghost of Tsushima](media/shrine-moss.jpg) |
+| ![Tree roots growing over the stone ruins of Ta Prohm](media/reference/ta-prohm-angkor.jpg) | ![Overgrown jungle ruin used as an environment reference](media/reference/jungle_ruin_reference.jpg) | ![Vegetation surrounding a shrine in Ghost of Tsushima](media/reference/shrine-moss.jpg) |
 
 *Reference images for the project, not project renders.*
 
@@ -29,7 +29,7 @@ README Outline:
 
 ## Final results
 
-[![Close-up still of English ivy growing over a stone ruin and rubble](media/final/vein_ruin_hero_age05_ivy09_2k.png)](media/final/vein_ruin_hero_age05_ivy09_2k.png)
+[![Close-up still of English ivy growing over a stone ruin and rubble](media/hero/vein_ruin_hero_age05_ivy09_2k.png)](media/hero/vein_ruin_hero_age05_ivy09_2k.png)
 
 *Close-up still: Karma render with ruin `age` at 0.5 and ivy `age` at 0.9. Click the image to view it at full resolution (2048x1152).*
 
@@ -39,30 +39,30 @@ Four different scenes in addition to the hero scene. Click a GIF to open its ful
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="media/structure/final/ruin_timeline_age_0_to_1.mp4"><img src="media/final/more_collapse_only.gif" width="100%" alt="Collapse only"></a><br><b>Collapse only</b><br>The wall alone, <code>age</code> 0 to 1 in timeline mode. Structure HDA only.</td>
-<td width="50%" valign="top"><a href="media/ruin_vine_uniform_growth_karma_1k_10s.mp4"><img src="media/vegetation/ivy-mesh-growth-loop.gif" width="100%" alt="Mesh ivy growing over a still ruin"></a><br><b>Ivy on a still ruin</b><br>The ruin held at one <code>age</code> while the mesh ivy grows from 0 to 1.</td>
+<td width="50%" valign="top"><a href="media/structure/structure_collapse_timeline.mp4"><img src="media/shots/more_collapse_only.gif" width="100%" alt="Collapse only"></a><br><b>Collapse only</b><br>The wall alone, <code>age</code> 0 to 1 in timeline mode. Structure HDA only.</td>
+<td width="50%" valign="top"><a href="media/vegetation/ruin_vine_uniform_growth_karma_1k_10s.mp4"><img src="media/vegetation/ivy-mesh-growth-loop.gif" width="100%" alt="Mesh ivy growing over a still ruin"></a><br><b>Ivy on a still ruin</b><br>The ruin held at one <code>age</code> while the mesh ivy grows from 0 to 1.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="media/vegetation/vein_ruin_grow_collapse_fixed_512_5s.mp4"><img src="media/final/more_grow_and_collapse.gif" width="100%" alt="Ivy and collapse together"></a><br><b>Ivy and collapse together</b><br>The ivy follows the wall's <code>age</code>, so it spreads while the bricks fall.</td>
-<td width="50%" valign="top"><a href="media/vegetation/vein_ruin_dynamic_combine_mesh_1024_full_240f.mp4"><img src="media/final/more_ivy_then_collapse.gif" width="100%" alt="Ivy first, then collapse"></a><br><b>Ivy first, then collapse</b><br>The ivy grows over the intact wall, then the wall collapses under it.</td>
+<td width="50%" valign="top"><a href="media/vegetation/vein_ruin_grow_collapse_fixed_512_5s.mp4"><img src="media/shots/more_grow_and_collapse.gif" width="100%" alt="Ivy and collapse together"></a><br><b>Ivy and collapse together</b><br>The ivy follows the wall's <code>age</code>, so it spreads while the bricks fall.</td>
+<td width="50%" valign="top"><a href="media/vegetation/vein_ruin_dynamic_combine_mesh_1024_full_240f.mp4"><img src="media/shots/more_ivy_then_collapse.gif" width="100%" alt="Ivy first, then collapse"></a><br><b>Ivy first, then collapse</b><br>The ivy grows over the intact wall, then the wall collapses under it.</td>
 </tr>
 </table>
 
 ### Structure shots
 
-The Collapse only shot in [More shots](#more-shots) shows the wall alone in timeline mode. `age` is keyed 0 to 1 over frames 1-150 and the pile settles for another 90 frames. Rendered with Karma XPU (Karma's GPU + CPU render engine) at 1280x720 ([full-size GIF](media/structure/final/ruin_timeline_age_0_to_1.gif), [mp4](media/structure/final/ruin_timeline_age_0_to_1.mp4)).
+The Collapse only shot in [More shots](#more-shots) shows the wall alone in timeline mode. `age` is keyed 0 to 1 over frames 1-150 and the pile settles for another 90 frames. Rendered with Karma XPU (Karma's GPU + CPU render engine) at 1280x720 ([full-size GIF](media/structure/structure_collapse_timeline.gif), [mp4](media/structure/structure_collapse_timeline.mp4)).
 
 Five frames of the same shot, 1, 38, 76, 113 and 240, so `age` 0, 0.25, 0.5 and 0.75, then 1 after the pile has settled:
 
 | `age` = 0 | `age` = 0.25 | `age` = 0.5 |
 | --- | --- | --- |
-| ![age 0](media/structure/final/ruin_final_00.png) | ![age 0.25](media/structure/final/ruin_final_25.png) | ![age 0.5](media/structure/final/ruin_final_50.png) |
+| ![age 0](media/structure/structure_age_000.png) | ![age 0.25](media/structure/structure_age_025.png) | ![age 0.5](media/structure/structure_age_050.png) |
 | `age` = 0.75 | `age` = 1 | |
-| ![age 0.75](media/structure/final/ruin_final_75.png) | ![age 1](media/structure/final/ruin_final_10.png) | |
+| ![age 0.75](media/structure/structure_age_075.png) | ![age 1](media/structure/structure_age_100.png) | |
 
 ### Vegetation shots
 
-Procedural English ivy grows over the standing wall and rubble. The vines choose routes along a walk graph, branch recursively, and sprout mesh leaves as `age` increases. The same setup can show growth on a fixed ruin ([GIF](media/vegetation/ivy-mesh-growth-loop.gif), [MP4](media/ruin_vine_uniform_growth_karma_1k_10s.mp4)), growth during collapse ([GIF](media/final/more_grow_and_collapse.gif), [MP4](media/vegetation/vein_ruin_grow_collapse_fixed_512_5s.mp4)), or a fully overgrown wall falling apart ([GIF](media/final/more_ivy_then_collapse.gif), [MP4](media/vegetation/vein_ruin_dynamic_combine_mesh_1024_full_240f.mp4)); all three are in [More shots](#more-shots).
+Procedural English ivy grows over the standing wall and rubble. The vines choose routes along a walk graph, branch recursively, and sprout mesh leaves as `age` increases. The same setup can show growth on a fixed ruin ([GIF](media/vegetation/ivy-mesh-growth-loop.gif), [MP4](media/vegetation/ruin_vine_uniform_growth_karma_1k_10s.mp4)), growth during collapse ([GIF](media/shots/more_grow_and_collapse.gif), [MP4](media/vegetation/vein_ruin_grow_collapse_fixed_512_5s.mp4)), or a fully overgrown wall falling apart ([GIF](media/shots/more_ivy_then_collapse.gif), [MP4](media/vegetation/vein_ruin_dynamic_combine_mesh_1024_full_240f.mp4)); all three are in [More shots](#more-shots).
 
 An experimental dynamic version uses Vellum hair guides to let vines sag as their supporting bricks fall; this is separate from the procedural growth controller (see [Dynamic guides](#dynamic-guides)).
 
@@ -116,7 +116,7 @@ Each course is filled left to right:
   - a lintel spans the opening plus one brick on each side
 - `brick_variation` blends every length back toward 1.0; at 0 the wall is a regular running bond
 
-![brick variation off and on](media/structure/final/ruin_final_variation.png)
+![brick variation off and on](media/structure/structure_brick_variation.png)
 
 *Regular running bond vs mixed brick lengths (`brick_variation` 0 and 1), both at `age` 0.*
 
@@ -160,7 +160,7 @@ Step 3: cascade. `cascade` lowers `fall_age` for blocks that lose their footing 
 > **`fall_age` does not depend on the current `age`.** Scrubbing `age` only changes how many bricks are down, never which ones fall or in what order.
 
 <p align="center">
-<img src="media/structure/final/ruin_final_fall_age.png" alt="Wall colored by fall_age" width="70%">
+<img src="media/structure/structure_fall_age.png" alt="Wall colored by fall_age" width="70%">
 </p>
 
 *The collapse schedule at `age` 0, viewport colored by `fall_age`: black and red bricks fall first, yellow ones in the middle of the shot, green ones last or never. The top courses and wall ends go early; the courses on the ground and the lower column drums stay.*
@@ -197,7 +197,7 @@ The sim's start frame is computed from `age`, `seed`, `rubble_spread` and the br
 For scale: at `age` 1 on the test wall, 106 of the 135 blocks fall and 31 of them break, giving 168 rigid bodies on the ground.
 
 <p align="center">
-<img src="media/structure/final/ruin_final_rubble.png" alt="rubble close-up" width="70%">
+<img src="media/structure/structure_rubble_closeup.png" alt="rubble close-up" width="70%">
 </p>
 
 *Rubble close-up at `age` 1: whole bricks and fragments resting on each other after the Bullet settle.*
@@ -213,11 +213,11 @@ The default mode gives a settled pile for any single `age`, but neighboring ages
 - air drag drops to 0.2 so pieces fall at a believable speed
 
 <p align="center">
-<img src="media/structure/final/ruin_timeline_f050.png" alt="frame 50" width="40%">
-<img src="media/structure/final/ruin_timeline_f090.png" alt="frame 90" width="40%">
+<img src="media/structure/structure_collapse_timeline_f050.png" alt="frame 50" width="40%">
+<img src="media/structure/structure_collapse_timeline_f090.png" alt="frame 90" width="40%">
 <br>
-<img src="media/structure/final/ruin_timeline_f110.png" alt="frame 110" width="40%">
-<img src="media/structure/final/ruin_timeline_f240.png" alt="frame 240" width="40%">
+<img src="media/structure/structure_collapse_timeline_f110.png" alt="frame 110" width="40%">
+<img src="media/structure/structure_collapse_timeline_f240.png" alt="frame 240" width="40%">
 </p>
 
 *Frames 50, 90, 110 and 240 of the timeline-mode shot (`age` about 0.33, 0.60, 0.73, then 1 after settling). Bricks leave the wall one by one at their `fall_age` and land on the pile already down.*
@@ -237,7 +237,7 @@ Weathering is a small inward displacement of the brick surface. Edges and upward
 
 | `age` = 0 | `age` = 0.75 |
 | --- | --- |
-| ![weathering at age 0](media/structure/final/ruin_final_weathering_00.png) | ![weathering at age 0.75](media/structure/final/ruin_final_weathering_75.png) |
+| ![weathering at age 0](media/structure/structure_weathering_age_000.png) | ![weathering at age 0.75](media/structure/structure_weathering_age_075.png) |
 
 *Same camera at `age` 0 and 0.75, wireframe on to show the displaced surface. At `age` 0.75 the edges of the remaining bricks and the column top are worn round.*
 
@@ -252,7 +252,7 @@ The growth field is what the vegetation side reads. It is three point attributes
 - `moisture`: `0.6 * (1 - relative height) + 0.4 * ambient occlusion - 0.3 * upward facing`, clamped to [0, 1], so the base, inside corners and rubble are wettest
 
 <p align="center">
-<img src="media/structure/final/ruin_final_moisture.png" alt="Wall colored by moisture" width="70%">
+<img src="media/structure/structure_moisture.png" alt="Wall colored by moisture" width="70%">
 </p>
 
 *`age` 0.6, viewport colored by `moisture` (green = wet, red = dry, black = 0 on the upward-facing tops). The rubble and lower courses are wettest.*
@@ -260,11 +260,11 @@ The growth field is what the vegetation side reads. It is three point attributes
 <details>
 <summary>HDA network (LAYOUT / STABILITY / BUILD BRICKS, COLLAPSE SIM, SURFACES / GROWTH FIELD + COLOR)</summary>
 
-![layout, stability and build bricks](media/structure/final/ruin_final_network_build.png)
+![layout, stability and build bricks](media/structure/structure_network_build.png)
 
-![collapse sim](media/structure/final/ruin_final_network_sim.png)
+![collapse sim](media/structure/structure_network_sim.png)
 
-![surfaces and growth field](media/structure/final/ruin_final_network_field.png)
+![surfaces and growth field](media/structure/structure_network_field.png)
 
 </details>
 
@@ -274,7 +274,11 @@ The growth field is what the vegetation side reads. It is three point attributes
 
 The leaf starts as an L-system: branching lines form its veins, and the vein endpoints define the lobed blade outline. That outline is turned into a mesh and remeshed. The blade and veins receive the same deformation so they bend together, with stronger displacement near the edges to give the leaf a rippled shape.
 
-<img src="media/vegetation/leaf.png" alt="Procedural ivy leaf mesh and branching veins" width="520">
+<p align="center">
+<img src="media/vegetation/leaf.png" alt="Procedural ivy leaf mesh and branching veins" width="45%">
+</p>
+
+*The procedural leaf, wireframe on: the L-system veins and the lobed blade their endpoints define.*
 
 ##### Growth with age
 
@@ -293,7 +297,9 @@ The vine follows the growth direction of its attachment curve. At each leaf atta
 
 The standalone setup in `houdini/scene/english_ivy.hipnc` also adjusts leaf orientation after attachment: leaves receive a fixed random roll, droop more as they mature, and turn slightly toward the light. `DirectionLight_` adds a turn of up to 10 degrees toward the light's side, changing the blade normal as well as its orientation. This is the standalone asset's light-response behavior; the saved final demo uses the explicit curve-and-support frame described above instead of that extra light-driven turn.
 
-[![Procedural ivy stem and leaves growing along a curve](media/vegetation/m1_vegetation.gif)](media/vegetation/m1_vegetation.mov)
+<p align="center">
+<a href="media/vegetation/m1_vegetation.mov"><img src="media/vegetation/m1_vegetation.gif" alt="Procedural ivy stem and leaves growing along a curve" width="45%"></a>
+</p>
 
 *Leaf and stem growth animation. Click for the original video.*
 
@@ -378,7 +384,7 @@ The presentation compares the procedural mesh leaves with image-based leaf sprit
 | Scene | What it shows |
 | --- | --- |
 | `houdini/scene/vein_ruin_demo.hipnc` | Final combined scene (41 MB, every HDA embedded), used for the hero shot at the top: `ruin_structure` with the L-corner, the ivy controller as a subnet, a fixed camera and Karma lights. |
-| `houdini/scene/ruin_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. Uses the L-corner wall, the same orthographic camera and sun / sky lights as the hero scene, and no ground. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall. Also holds the two optional-input examples, `tower_centers__optional_input` and `house_mesh__optional_input`, left unconnected |
+| `houdini/scene/structure_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. Uses the L-corner wall, the same orthographic camera and sun / sky lights as the hero scene, and no ground. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall. Also holds the two optional-input examples, `tower_centers__optional_input` and `house_mesh__optional_input`, left unconnected |
 | `houdini/scene/ruin_vein_combine_dynamic.hipnc` | Wall + ivy shot: the ruin is held at one `age` and the ivy grows over the 240-frame shot |
 
 On the test wall (135 bricks), a single `age` value cooks in a few seconds when little has fallen and in roughly 15-20 s in the middle of the collapse (age 0.5); at age 1 it drops back to about 12-15 s. Almost all of that is the Bullet settle; of the SOP nodes, only RBD Material Fracture and packing the fallen bricks take more than a fraction of a second. The ivy adds a few seconds on top and does not re-cook the wall. The 240-frame timeline-mode collapse sims in about 6 minutes.
@@ -401,7 +407,7 @@ Input 1 (optional) takes either block points or a mesh. With nothing connected, 
 
 Input blocks must follow the built-in wall's conventions. They are boxes aligned with the x and z axes (a block's long axis is whichever of `scale.x` / `scale.z` is larger), courses 0.54 apart in y with block centers at `0.25 + height * 0.54`, and a 0.04 gap between neighbors. The support test looks for blocks whose top touches the block's bottom within 0.06, so other course heights are not held up and fall at once.
 
-Two examples, both in `houdini/scene/ruin_demo.hipnc` and unconnected until you plug one into input 1.
+Two examples, both in `houdini/scene/structure_demo.hipnc` and unconnected until you plug one into input 1.
 - The tower is block points: a Detail wrangle (`tower_centers__optional_input`) builds 220 centers for four walls of 1 x 0.5 x 0.5 bricks with interlocked corners and staggered joints.
 - The house is a mesh: a Box minus a Box (`house_mesh__optional_input`, 7 x 6 x 5 outside, 0.8 thick walls) that voxelizes into 424 blocks: 304 full bricks, 76 half bricks at run ends and 44 blocks trimmed where two walls meet.
 
@@ -409,8 +415,8 @@ Nothing falls at `age` 0 in either one, and every wall falls away from the build
 
 | input (viewport) | `age` = 0 | `age` = 0.6 |
 | --- | --- | --- |
-| ![tower input points](media/structure/final/ruin_input_tower_raw.png) | ![tower at age 0](media/structure/final/ruin_input_tower_00.png) | ![tower at age 0.6](media/structure/final/ruin_input_tower_60.png) |
-| ![house input mesh](media/structure/final/ruin_input_house_raw.png) | ![house at age 0](media/structure/final/ruin_input_house_00.png) | ![house at age 0.6](media/structure/final/ruin_input_house_60.png) |
+| ![tower input points](media/structure/structure_input_tower_raw.png) | ![tower at age 0](media/structure/structure_input_tower_00.png) | ![tower at age 0.6](media/structure/structure_input_tower_60.png) |
+| ![house input mesh](media/structure/structure_input_house_raw.png) | ![house at age 0](media/structure/structure_input_house_00.png) | ![house at age 0.6](media/structure/structure_input_house_60.png) |
 
 <details>
 <summary>Parameters (13, in four folders: Decay, Weathering, Layout, Color)</summary>
@@ -536,9 +542,12 @@ The milestone write-ups below are kept as submitted.
 
 ### Milestone #1
 
+<details>
+<summary>Anna (structure) and Jacky (vegetation)</summary>
+
 #### Anna (structure)
 
-##### Progress
+**Progress**
 
 - **Week-1 goals: all done.** Blockified test asset, per-block `height` / `support`, stability score, edge weathering.
 - **Ahead of plan:**
@@ -549,7 +558,7 @@ The milestone write-ups below are kept as submitted.
 - **Blocked:** UE round-trip, pending a Houdini Engine license.
 - **Plan change:** because of the above, the P1 column for weeks 2-3 is revised; see the [Timeline](design-doc.md#timeline).
 
-##### Output
+**Output**
 
 All images are Houdini viewport captures of the `ruin_structure` HDA (`houdini/hda/ruin_structure.hdanc`) on the built-in test wall. Unless noted, parameters are at their defaults: erosion depth 0.18, erosion bandwidth 0.08, collapse min / max 0.3 / 0.8, seed 0.
 
@@ -601,11 +610,11 @@ Noise displacement is weighted toward edges and upward faces, so the exposed top
 
 #### Jacky (vegetation)
 
-##### Progress
+**Progress**
 
 For Milestone 1, I built a procedural English ivy stem, leaves, and branching leaf veins in Houdini. A single `age` slider animates their growth. Next week I'll work on using cracks in the wall to guide the vine's path and on recursive branching so each new shoot can grow shoots of its own.
 
-##### Output
+**Output**
 
 [![English ivy growing along a curve as leaves emerge near the tip](media/vegetation/m1_vegetation.gif)](media/vegetation/m1_vegetation.mov)
 
@@ -619,20 +628,25 @@ The L-system generates the branching veins, and their tips define the lobed outl
 
 <img src="media/vegetation/leaf.png" alt="Wireframe of a single ivy leaf showing its lobed outline and branching veins" width="520">
 
+</details>
+
 ### Milestone #2
+
+<details>
+<summary>Anna (structure) and Jacky (vegetation)</summary>
 
 #### Anna (structure)
 
-##### Progress (updated 11/19)
+**Progress (updated 11/19)**
 
 - Test asset: doorway and window with lintels (a lintel falls when either jamb goes); `wall_type` switches between a straight wall and an L-corner.
 - Optional input: block center points replace the built-in layout.
 - Stone color ages: `Cd` darkens with `age` where wet or occluded, `roughness` drops where wet.
-- Demo scene `houdini/scene/ruin_demo.hipnc`: Karma render with a MaterialX stone material reading `Cd` / `roughness`.
+- Demo scene `houdini/scene/structure_demo.hipnc`: Karma render with a MaterialX stone material reading `Cd` / `roughness`.
 - Physics: each block gets `fall_age`, the `age` at which it leaves the wall (own stability or loss of the blocks under it, whichever comes first). At a given `age`, every block with `fall_age` below it is released into a Bullet RBD sim and settles on the ground, so rubble piles up without interpenetration. This replaces the rule-based rubble placement. The sim re-runs whenever `age`, `seed`, `rubble_spread` or the layout changes (about 1 s on the test asset).
 - Next: irregular block layout, voxelizing any input mesh into blocks, Voronoi-fracturing some fallen blocks into 2-3 pieces, integration with P2.
 
-##### Using the HDA (for P2)
+**Using the HDA (for P2)**
 
 Install `houdini/hda/ruin_structure.hdanc` and wire the vine subnet after `ruin_structure` (the HDA is locked). Baked outputs at `age` 0 / 0.5 / 1: `houdini/export/m2/test_ruin_field00/05/10.bgeo.sc`. Parameters are grouped into Decay / Weathering / Layout / Color:
 
@@ -666,7 +680,7 @@ Optional input 1: one point per block with `P` (center), `v@scale`, `i@height`, 
 
 #### Jacky (vegetation)
 
-##### Progress
+**Progress**
 
 I implemented basic pathfinding by building a walk graph from brick edges and resampling the selected vine curves at even intervals. The saved milestone scene also connects some exposed brick faces, with a scoring bonus for staying on brick edges. Leaf orientation still uses the vine curve and a preset light direction for the whole scene.
 
@@ -685,8 +699,10 @@ I implemented basic pathfinding by building a walk graph from brick edges and re
 | `pscale`, `orient` | Set size and rotation at the attachment point. `leaf_growth` scales the leaf and controls how much it droops. |
 | `vein_gen` | Records the L-system generation for each vein point and helps taper the modeled veins toward their tips. |
 
-##### Output
+**Output**
 
 ![Milestone 2 ivy growth along brick edges on a fixed ruin](media/vegetation/m2_ivy_pathfinding.gif)
 
 *The ruin stays at `age = 0.5` while the ivy grows from `age = 0` to `1`.*
+
+</details>
