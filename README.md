@@ -295,7 +295,7 @@ Color has its own age progression. `leaf_color_age` drives a ramp from light yel
 
 The vine follows the growth direction of its attachment curve. At each leaf attachment, the curve tangent provides the forward direction; the supporting surface normal provides the outward reference. The leaf stalks alternate to either side of that direction, and the blade is oriented consistently with its stalk. In the final demo, `vein_tangent`, `vein_normal` and `leaf_tip_direction` define this frame, which is shared by growing and mature leaves so the switch to a reused mesh does not change their orientation.
 
-The standalone setup in `houdini/scene/english_ivy.hipnc` also adjusts leaf orientation after attachment: leaves receive a fixed random roll, droop more as they mature, and turn slightly toward the light. `DirectionLight_` adds a turn of up to 10 degrees toward the light's side, changing the blade normal as well as its orientation. This is the standalone asset's light-response behavior; the saved final demo uses the explicit curve-and-support frame described above instead of that extra light-driven turn.
+The standalone setup in `houdini/scene/backup/english_ivy.hipnc` also adjusts leaf orientation after attachment: leaves receive a fixed random roll, droop more as they mature, and turn slightly toward the light. `DirectionLight_` adds a turn of up to 10 degrees toward the light's side, changing the blade normal as well as its orientation. This is the standalone asset's light-response behavior; the saved final demo uses the explicit curve-and-support frame described above instead of that extra light-driven turn.
 
 <p align="center">
 <a href="media/vegetation/m1_vegetation.mov"><img src="media/vegetation/m1_vegetation.gif" alt="Procedural ivy stem and leaves growing along a curve" width="45%"></a>
@@ -381,11 +381,13 @@ The presentation compares the procedural mesh leaves with image-based leaf sprit
 
 ### Demo scenes
 
+The final demo is included in the repository. Earlier scenes are kept locally in `houdini/scene/backup/`, which Git ignores; backup paths below are not included in a fresh clone. Before reopening an archived scene, restore it to `houdini/scene/` (`vein_ruin_combine.hipnc` originally lived in `houdini/hda/`) to preserve its `$HIP` relative paths.
+
 | Scene | What it shows |
 | --- | --- |
 | `houdini/scene/vein_ruin_demo.hipnc` | Final combined scene (41 MB, every HDA embedded), used for the hero shot at the top: `ruin_structure` with the L-corner, the ivy controller as a subnet, a fixed camera and Karma lights. |
-| `houdini/scene/structure_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. Uses the L-corner wall, the same orthographic camera and sun / sky lights as the hero scene, and no ground. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall. Also holds the two optional-input examples, `tower_centers__optional_input` and `house_mesh__optional_input`, left unconnected |
-| `houdini/scene/ruin_vein_combine_dynamic.hipnc` | Wall + ivy shot: the ruin is held at one `age` and the ivy grows over the 240-frame shot |
+| `houdini/scene/backup/structure_demo.hipnc` | Collapse shot: `ruin_structure` in timeline mode with `age` keyed 0 to 1 over frames 1-150, rendered with Karma XPU at 1280x720. Uses the L-corner wall, the same orthographic camera and sun / sky lights as the hero scene, and no ground. The ivy node in `/obj/ruin` follows the wall's `age` through `follow_input_age`; the stage currently imports only the wall. Also holds the two optional-input examples, `tower_centers__optional_input` and `house_mesh__optional_input`, left unconnected |
+| `houdini/scene/backup/ruin_vein_combine_dynamic.hipnc` | Wall + ivy shot: the ruin is held at one `age` and the ivy grows over the 240-frame shot |
 
 On the test wall (135 bricks), a single `age` value cooks in a few seconds when little has fallen and in roughly 15-20 s in the middle of the collapse (age 0.5); at age 1 it drops back to about 12-15 s. Almost all of that is the Bullet settle; of the SOP nodes, only RBD Material Fracture and packing the fallen bricks take more than a fraction of a second. The ivy adds a few seconds on top and does not re-cook the wall. The 240-frame timeline-mode collapse sims in about 6 minutes.
 
@@ -407,7 +409,7 @@ Input 1 (optional) takes either block points or a mesh. With nothing connected, 
 
 Input blocks must follow the built-in wall's conventions. They are boxes aligned with the x and z axes (a block's long axis is whichever of `scale.x` / `scale.z` is larger), courses 0.54 apart in y with block centers at `0.25 + height * 0.54`, and a 0.04 gap between neighbors. The support test looks for blocks whose top touches the block's bottom within 0.06, so other course heights are not held up and fall at once.
 
-Two examples, both in `houdini/scene/structure_demo.hipnc` and unconnected until you plug one into input 1.
+Two examples, both in `houdini/scene/backup/structure_demo.hipnc` and unconnected until you plug one into input 1.
 - The tower is block points: a Detail wrangle (`tower_centers__optional_input`) builds 220 centers for four walls of 1 x 0.5 x 0.5 bricks with interlocked corners and staggered joints.
 - The house is a mesh: a Box minus a Box (`house_mesh__optional_input`, 7 x 6 x 5 outside, 0.8 thick walls) that voxelizes into 424 blocks: 304 full bricks, 76 half bricks at run ends and 44 blocks trimmed where two walls meet.
 
@@ -469,7 +471,7 @@ The output is one mesh, standing wall plus rubble, no ground. The attributes mea
 Install `houdini/hda/vein_growth_controller.hdanc` and create **Vein Growth Controller** (`muyan::vein_growth_controller::1.0`). It has two required inputs:
 
 1. **Ruin Wall:** the structure mesh carrying the growth field and detail `age`.
-2. **Mature Leaf Geometry:** the leaf mesh to place along the vines. The procedural leaf setup is in `houdini/scene/english_ivy.hipnc`.
+2. **Mature Leaf Geometry:** the leaf mesh to place along the vines. The procedural leaf setup is in `houdini/scene/backup/english_ivy.hipnc`.
 
 For the assembled setup, open `houdini/scene/vein_ruin_demo.hipnc`. It includes the wall, ivy controller, camera and lighting described in [Demo scenes](#demo-scenes). Render through `OUT_WALL_AND_IVY`.
 
@@ -642,7 +644,7 @@ The L-system generates the branching veins, and their tips define the lobed outl
 - Test asset: doorway and window with lintels (a lintel falls when either jamb goes); `wall_type` switches between a straight wall and an L-corner.
 - Optional input: block center points replace the built-in layout.
 - Stone color ages: `Cd` darkens with `age` where wet or occluded, `roughness` drops where wet.
-- Demo scene `houdini/scene/structure_demo.hipnc`: Karma render with a MaterialX stone material reading `Cd` / `roughness`.
+- Demo scene `houdini/scene/backup/structure_demo.hipnc`: Karma render with a MaterialX stone material reading `Cd` / `roughness`.
 - Physics: each block gets `fall_age`, the `age` at which it leaves the wall (own stability or loss of the blocks under it, whichever comes first). At a given `age`, every block with `fall_age` below it is released into a Bullet RBD sim and settles on the ground, so rubble piles up without interpenetration. This replaces the rule-based rubble placement. The sim re-runs whenever `age`, `seed`, `rubble_spread` or the layout changes (about 1 s on the test asset).
 - Next: irregular block layout, voxelizing any input mesh into blocks, Voronoi-fracturing some fallen blocks into 2-3 pieces, integration with P2.
 

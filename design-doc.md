@@ -33,9 +33,9 @@ Dragging `age` on the HDA regenerates the whole result. The deliverable is the H
 
 - Uncharted 4 and Shadow of the Tomb Raider overgrown ruin environments.
 
-  ![Overgrown ruin environment](media/reference/overgrown-jungle-ruin.jpg)
+  ![Overgrown ruin environment](media/reference/jungle_ruin_reference.jpg)
 
-  *Image: [r/ACBFResynced on Reddit](https://www.reddit.com/r/ACBFResynced/comments/1x8rqly/shadow_of_the_tomb_raider_used_to_be_my_jungle/).*
+  *Same jungle ruin reference used in the README.*
 
 - Ghost of Tsushima shrines: moss distribution by shade and moisture.
 
